@@ -15,6 +15,8 @@ Website about Elevating Software Quality with AI and Modern Tools: https://cedro
 
 The design is a custom Jekyll theme (layouts in `_layouts/`, shared markup in `_includes/`, one stylesheet at `assets/css/style.css` using CSS variables, light and dark themes, no framework). Interactivity is written in TypeScript in `assets/js/src/` and compiled to `assets/js/dist/` (git-ignored, built by CI).
 
+Analytics: every page loads the Google Tag Manager container set by `google_tag_manager` in `_config.yml` (currently `GTM-5JSHVN47`, which sends GA4 page views). The snippet lives in `_includes/head.html`; remove the setting to disable it.
+
 ### Excel to JSON Automation
 
 Automatically converts tool data from Excel to JSON for website consumption.

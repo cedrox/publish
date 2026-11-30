@@ -13,6 +13,9 @@ author:
 github_repo: "https://github.com/cedrox/publish"
 logo: /assets/img/og-default.png
 
+# Google Tag Manager container (loads GA4). Remove to disable tracking.
+google_tag_manager: GTM-5JSHVN47
+
 # Build settings
 markdown: kramdown
 kramdown:
