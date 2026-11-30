@@ -2,7 +2,7 @@
 layout: post
 title: "How to test an AI feature when more than one answer is right"
 description: "Use a returns assistant to build an evaluation set, separate retrieval failures from bad answers, and decide whether a better average score is a reason to ship."
-date: 2026-11-30 09:00:00 +0000
+date: 2026-06-09 09:00:00 +0000
 tags: [ai, evaluation, testing, quality]
 guide: [test-strategy, environments-and-quality-gates]
 ---

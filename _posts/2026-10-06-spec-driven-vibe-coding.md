@@ -2,7 +2,7 @@
 layout: post
 title: "Spec-driven vibe coding: what goes in the CSV?"
 description: "A CSV export, three example tickets and a short team manifesto show how to give an AI room to experiment without letting it decide what the product promises."
-date: 2026-11-30 12:00:00 +0000
+date: 2026-10-06 12:00:00 +0000
 tags: [ai, vibe-coding, agile, testing]
 guide: [glossary-and-gherkin, test-strategy]
 ---

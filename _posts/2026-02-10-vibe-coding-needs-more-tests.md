@@ -2,7 +2,7 @@
 layout: post
 title: "Vibe coding needs more tests, not fewer"
 description: "AI makes writing code nearly free. Verifying it is not. Here is how to keep speed and safety together when most of the code comes from a model."
-date: 2026-11-17 09:00:00 +0000
+date: 2026-02-10 09:00:00 +0000
 tags: [ai, vibe-coding, testing, quality]
 guide: [ai-in-testing, test-strategy, environments-and-quality-gates]
 ---

@@ -23,6 +23,8 @@ It started as the material for an internal engineering guild session on *Elevati
 
 I'm **Cedric Folliot**, a software engineer who spends a lot of time on test strategy, developer experience and the way AI is changing how we build and verify software. I write down what I learn so that I can reuse it and so that you can challenge it.
 
+Connect with me on [LinkedIn](https://www.linkedin.com/in/cedricfolliot/).
+
 ## Principles
 
 1. **Strategy before tooling.** A tool only helps if you know what risk it addresses.
