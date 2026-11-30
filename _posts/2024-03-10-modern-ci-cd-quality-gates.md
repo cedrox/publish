@@ -1,344 +1,135 @@
 ---
 layout: post
-title: "Modern CI/CD Quality Gates: Building Unbreakable Pipelines"
-date: 2024-03-10 14:00:00 -0000
-categories: cicd devops quality
+title: "Modern CI/CD quality gates: building pipelines you can trust"
+description: "What a good quality gate looks like, which checks belong at each stage, and how to keep gates fast, fair and enforced."
+date: 2024-03-10 14:00:00 +0000
+tags: [cicd, devops, quality]
+guide: [environments-and-quality-gates, test-data-and-execution, test-strategy]
 ---
 
-Quality gates in CI/CD pipelines are your last line of defense against shipping broken or insecure code. Modern tools and AI-powered analysis have transformed these gates from simple pass/fail checks into intelligent, context-aware decision points.
+A quality gate is an automated decision: *this change may continue, or it may not*. Good gates make quality visible and shipping boring. Bad gates are slow, flaky or arbitrary, and teams learn to route around them. This post is about building the first kind.
 
-## What Are Quality Gates?
+## What makes a good gate
 
-Quality gates are automated checkpoints in your CI/CD pipeline that enforce quality standards before code progresses to the next stage. They typically check:
+A gate worth having is:
 
-- Code quality and style
-- Test coverage and results
-- Security vulnerabilities
-- Performance benchmarks
-- Compliance requirements
+- **Objective.** It passes or fails on evidence, not opinion.
+- **Fast.** Developers wait for it, so the earliest gates must return in minutes.
+- **Reliable.** A gate that fails randomly trains people to click "re-run" without reading.
+- **Actionable.** The failure message says what is wrong and where.
+- **Enforced.** If it can be bypassed casually, it is a suggestion.
 
-## Traditional vs. Modern Quality Gates
+## Gates by stage
 
-### Traditional Approach
+Spread checks across the pipeline according to cost and speed: fast and cheap first, slow and expensive later.
 
-Traditional quality gates were rigid and often ineffective:
+| Stage | Typical checks | Target time |
+|---|---|---|
+| **Local / pre-commit** | Formatting, linting, quick unit tests | Seconds |
+| **Pull request** | Build, unit and integration tests, static analysis, secret and dependency scans, contract checks | Under about 10 minutes |
+| **After merge (main)** | Full test suite, packaged artifact, container scan | Under about 30 minutes |
+| **Test / staging** | Deployed smoke tests, end-to-end critical paths, performance baseline | Under about an hour |
+| **Production** | Health checks, canary analysis, automated rollback | Continuous |
 
-- Binary pass/fail decisions
-- Fixed thresholds regardless of context
-- No learning from past builds
-- Slow feedback loops
-- Manual override requirements
+The exact numbers matter less than the principle: **every stage is a filter, and each filter should remove a different kind of problem**.
 
-### Modern AI-Enhanced Approach
-
-Modern quality gates leverage AI and data analytics:
-
-- **Risk-based decisions** using historical data
-- **Adaptive thresholds** based on code changes
-- **Predictive analysis** of potential issues
-- **Intelligent prioritization** of critical checks
-- **Automated remediation** suggestions
-
-## Essential Quality Gate Components
-
-### 1. Automated Testing
+## A pipeline skeleton
 
 ```yaml
-test_gate:
-  unit_tests:
-    threshold: 80%
-    block_on_failure: true
-  integration_tests:
-    threshold: 70%
-    block_on_failure: true
-  e2e_tests:
-    threshold: 90%
-    block_on_failure: false
-    manual_review_required: true
-```
-
-**Best Practices:**
-- Maintain high coverage for critical paths
-- Use parallel test execution
-- Implement flaky test detection
-- Smart test selection based on code changes
-
-### 2. Code Quality Analysis
-
-Tools like SonarQube, CodeClimate, and ESLint provide automated code quality checks:
-
-```yaml
-quality_gate:
-  sonarqube:
-    coverage: 80%
-    duplications: <3%
-    code_smells: <10
-    bugs: 0
-    vulnerabilities: 0
-    security_hotspots: 0
-```
-
-**Key Metrics:**
-- Code complexity (cyclomatic complexity)
-- Code duplication percentage
-- Maintainability index
-- Technical debt ratio
-
-### 3. Security Scanning
-
-Multiple layers of security scanning:
-
-```yaml
-security_gates:
-  - sast:  # Static Application Security Testing
-      tool: CodeQL
-      severity_threshold: HIGH
-  - sca:   # Software Composition Analysis
-      tool: Dependabot
-      severity_threshold: CRITICAL
-  - dast:  # Dynamic Application Security Testing
-      tool: OWASP ZAP
-      severity_threshold: HIGH
-  - secrets:
-      tool: GitGuardian
-      block_on_detection: true
-```
-
-### 4. Performance Testing
-
-Ensure performance doesn't degrade:
-
-```yaml
-performance_gates:
-  load_testing:
-    response_time_95th: <500ms
-    throughput: >1000 req/sec
-    error_rate: <1%
-  lighthouse_score:
-    performance: >90
-    accessibility: >90
-    best_practices: >90
-    seo: >90
-```
-
-### 5. Container and Infrastructure Scanning
-
-For containerized applications:
-
-```yaml
-container_gates:
-  vulnerability_scan:
-    tool: Trivy
-    severity: CRITICAL,HIGH
-    max_vulnerabilities: 0
-  policy_check:
-    tool: OPA
-    required: true
-  image_signing:
-    tool: Cosign
-    required: true
-```
-
-## Implementing Intelligent Quality Gates
-
-### GitHub Actions Example
-
-```yaml
-name: Quality Gate
-on: [pull_request]
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 jobs:
-  quality-gate:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Run Tests
-        run: npm test
-      
-      - name: Code Coverage
-        uses: codecov/codecov-action@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
-          fail_ci_if_error: true
-          
-      - name: Security Scan
-        uses: github/codeql-action/analyze@v2
-        
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          
-      - name: Performance Check
-        run: npm run lighthouse-ci
-        
-      - name: Quality Gate Check
-        run: |
-          if [ $COVERAGE -lt 80 ] || [ $VULNERABILITIES -gt 0 ]; then
-            echo "Quality gate failed"
-            exit 1
-          fi
+          dotnet-version: 8.0.x
+      - run: dotnet build --configuration Release --no-restore
+      - run: dotnet test --configuration Release --no-build --collect:"XPlat Code Coverage"
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet format --verify-no-changes
+
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        if: github.event_name == 'pull_request'
 ```
 
-## AI-Powered Quality Gate Features
+Separate jobs run in parallel, so total time is the slowest job rather than the sum of all of them.
 
-### 1. Predictive Failure Analysis
+## Gates people actually respect
 
-AI models can predict build failures before they happen:
+### Tests
 
-- Analyze code changes and their risk profile
-- Identify patterns from historical failures
-- Suggest which tests to run based on changes
-- Estimate build duration and resource needs
+- Fail on **any failing test.** Not "most".
+- **Quarantine flaky tests** immediately into a separate, non-blocking job, and track them until fixed. Never normalise red.
+- Keep the PR suite **fast**. Move slow suites after merge or to a nightly run.
 
-### 2. Smart Test Selection
+### Coverage
 
-Run only relevant tests to save time:
+Coverage is a useful *signal* and a terrible *target*. A sensible approach:
 
-```python
-# Example: AI-powered test selection
-def select_tests(changed_files, historical_data):
-    """Select tests based on changed files and failure history"""
-    relevant_tests = []
-    
-    for file in changed_files:
-        # Find tests that cover this file
-        related_tests = get_tests_for_file(file)
-        
-        # Prioritize by failure history
-        prioritized = prioritize_by_risk(
-            related_tests, 
-            historical_data
-        )
-        
-        relevant_tests.extend(prioritized)
-    
-    return relevant_tests
-```
+- Gate on **coverage of new or changed code**, not the global number.
+- Treat a drop as a prompt for a conversation, not an automatic rejection.
+- Remember coverage shows what is *not tested*, never what is *verified*.
 
-### 3. Adaptive Thresholds
+### Static analysis
 
-Adjust quality thresholds based on context:
+Linters and analyzers are the cheapest objective feedback you have. Gate on **new** warnings, fix legacy ones gradually, and keep the rule set small enough that people believe in it.
 
-- **New features**: Stricter requirements
-- **Bug fixes**: Focus on regression testing
-- **Refactoring**: Maintain or improve metrics
-- **Dependencies**: Automatic security checks
+### Security
 
-### 4. Automated Remediation
+Add secret scanning, dependency review and code scanning as gates (see [GitHub Advanced Security best practices]({{ '/blog/github-advanced-security-best-practices/' | relative_url }})).
 
-AI can suggest or apply fixes:
+### Performance
 
-- Auto-format code violations
-- Update vulnerable dependencies
-- Optimize performance bottlenecks
-- Refactor complex code sections
+A performance gate does not need a full load test. A short baseline test on a stable environment, with a tolerance band (for example, a response-time regression of more than 20 percent fails), catches the regressions that matter.
 
-## Best Practices for Quality Gates
+### Review
 
-### 1. Fail Fast
+Required reviews are a gate too. Keep them effective: small pull requests, clear descriptions, and a reviewer who has time. An AI reviewer can add a first pass; a person still approves.
 
-Place fastest checks first:
-1. Linting and formatting (seconds)
-2. Unit tests (minutes)
-3. Security scans (minutes)
-4. Integration tests (5-10 minutes)
-5. E2E tests (15-30 minutes)
-6. Performance tests (30+ minutes)
+## Build once, promote many
 
-### 2. Provide Actionable Feedback
+Rebuilding for each environment means you never tested what you ship. Instead:
 
-```yaml
-on_failure:
-  notify:
-    - developer: immediate
-    - team_channel: if_critical
-  provide:
-    - error_details: true
-    - fix_suggestions: true
-    - related_documentation: true
-    - similar_past_failures: true
-```
+1. **Build the artifact once**, tagged by commit hash.
+2. **Promote the same artifact** through test, staging and production.
+3. **Configure per environment** from outside the artifact.
 
-### 3. Make Gates Transparent
+## Handling failure well
 
-- Document all quality requirements
-- Show metrics and trends over time
-- Explain why builds fail
-- Provide override procedures (with audit trail)
+- **Fail fast.** Run the cheapest checks first.
+- **Surface results where people look**, such as the pull request, with a clear summary and links to logs and traces.
+- **Own the pipeline.** Pipeline health (duration, flake rate, queue time) is a product metric. Review it regularly.
+- **Make bypass exceptional.** Emergency overrides should be rare, logged and reviewed afterwards.
 
-### 4. Continuous Improvement
+## Common mistakes
 
-Track and optimize your quality gates:
+- **One giant gate.** A 90-minute suite on every push guarantees people stop pushing small changes.
+- **Gating on vanity metrics.** A 90 percent coverage target produces tests that execute lines without asserting anything.
+- **Ignoring flakiness.** A flaky gate is worse than no gate, because it teaches people to distrust all gates.
+- **No ratchet.** Fixing nothing and gating on nothing leaves quality to luck. Gate on *new* problems and improve the old ones steadily.
 
-```yaml
-metrics:
-  - gate_effectiveness:
-      measure: defects_caught / total_defects
-      target: >95%
-  - false_positive_rate:
-      measure: false_failures / total_failures
-      target: <5%
-  - feedback_time:
-      measure: time_to_first_failure
-      target: <5 minutes
-  - developer_satisfaction:
-      measure: survey_score
-      target: >4.0/5.0
-```
+## Takeaways
 
-## Common Pitfalls to Avoid
+- Put cheap, fast checks first and expensive ones later.
+- Gate on **new** problems; improve legacy ones in parallel.
+- Keep gates **deterministic, fast and enforced**.
+- Build once, promote the same artifact, and measure the pipeline itself.
 
-1. **Too Many Gates**: Causes slow pipelines and developer frustration
-2. **Rigid Thresholds**: Context-free rules don't work for all changes
-3. **Poor Feedback**: Cryptic error messages waste time
-4. **No Escape Hatch**: Some legitimate changes need manual approval
-5. **Ignoring Flaky Tests**: Unreliable tests train developers to ignore failures
-
-## Quality Gate Maturity Model
-
-### Level 1: Basic
-- Manual code review
-- Basic linting
-- Simple unit tests
-
-### Level 2: Automated
-- Automated testing
-- Code coverage tracking
-- Security scanning
-- Branch protection
-
-### Level 3: Intelligent
-- Risk-based testing
-- Predictive analysis
-- Smart test selection
-- Adaptive thresholds
-
-### Level 4: Self-Optimizing
-- ML-powered decisions
-- Automated remediation
-- Continuous learning
-- Self-tuning gates
-
-## ROI of Modern Quality Gates
-
-Organizations with mature quality gates see:
-
-- **70% reduction** in production incidents
-- **50% faster** time to market
-- **60% decrease** in bug escape rate
-- **40% improvement** in developer productivity
-- **90% confidence** in deployment decisions
-
-## Conclusion
-
-Modern quality gates powered by AI and intelligent automation are essential for delivering high-quality software at speed. By implementing these practices:
-
-- Start with essential gates and expand gradually
-- Leverage AI for intelligent decision-making
-- Keep feedback loops fast and actionable
-- Continuously measure and optimize
-- Balance automation with flexibility
-
-Quality gates aren't about blocking progress—they're about ensuring you're progressing in the right direction. Build gates that empower your team to ship confidently and frequently.
+The guide page [Environments and quality gates]({{ '/master/environments-and-quality-gates/' | relative_url }}) has the full checklist, and the [QA Tools catalogue]({{ '/qa-tools/?gate=1&sort=importance' | relative_url }}) lists tools that work well as automated gates.

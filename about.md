@@ -1,68 +1,35 @@
 ---
 layout: page
 title: About
+eyebrow: About this site
 permalink: /about/
+description: Who writes Elevating Software Quality, why it exists, and how to use and contribute to it.
+lead: A working engineer's notebook on software quality, turned into a guide anyone can use.
 ---
+## Why this site exists
 
-## About This Project
+Testing advice is usually either too abstract ("write more tests") or too tool-specific ("here is how to configure framework X"). This site tries to sit in the middle: a **structured guide** that explains *why* and *how much* before it explains *which tool*, backed by a **catalogue of tools** you can filter and compare.
 
-**Elevating Software Quality with AI and Modern Tools** is a comprehensive resource for software engineers, quality assurance professionals, DevOps practitioners, and technical leaders who want to stay at the forefront of software quality practices.
+It started as the material for an internal engineering guild session on *Elevating Software Quality with AI and Modern Tools* and grew into a reference that is useful beyond that room.
 
-### Our Mission
+## What you will find here
 
-Our mission is to educate and empower the software development community by:
+- **[The Guide]({{ '/master/' | relative_url }})** – the backbone: test strategy, the testing landscape, environments and quality gates, test data, and AI in testing.
+- **[The Blog]({{ '/blog/' | relative_url }})** – dated articles from 2024 to today, each linked back to the guide pages it builds on.
+- **[QA Tools]({{ '/qa-tools/' | relative_url }})** – a filterable catalogue scored on security output, importance, implementation effort and use of AI.
+- **[The Calculator]({{ '/master/qa-strategy-calculator/' | relative_url }})** – a quick way to size your QA investment from project maturity, risk, team and scale.
 
-1. **Sharing Knowledge**: Providing clear, actionable insights into AI-powered quality tools
-2. **Best Practices**: Documenting proven strategies for implementing modern quality practices
-3. **Community Building**: Creating a space for discussion and collaboration
-4. **Continuous Learning**: Keeping pace with the rapid evolution of AI and quality tools
+## About the author
 
-### What We Believe
+I'm **Cedric Folliot**, a software engineer who spends a lot of time on test strategy, developer experience and the way AI is changing how we build and verify software. I write down what I learn so that I can reuse it and so that you can challenge it.
 
-- **Quality First**: Quality should be built into every stage of the development lifecycle
-- **AI as an Enabler**: AI and automation augment human expertise, not replace it
-- **Practical Application**: Tools and techniques must deliver real-world value
-- **Open Collaboration**: The best solutions emerge from shared knowledge and experience
-- **Continuous Improvement**: Software quality is a journey, not a destination
+## Principles
 
-### Topics We Cover
+1. **Strategy before tooling.** A tool only helps if you know what risk it addresses.
+2. **Risk-based, not dogmatic.** The right amount of testing depends on your context. The calculator makes that explicit.
+3. **Fast feedback wins.** Push checks left, keep them deterministic, and refuse flaky tests.
+4. **AI is an accelerator, not an oracle.** Agents write and explore; humans decide what "correct" means.
 
-#### AI-Powered Quality Assurance
-- Machine learning for test automation
-- Predictive defect detection
-- Intelligent test case generation
-- AI-driven code review
+## Contribute
 
-#### Modern Development Tools
-- GitHub Advanced Security features
-- CodeQL for semantic code analysis
-- CI/CD pipeline optimization
-- Container security scanning
-
-#### Best Practices
-- DevSecOps implementation
-- Test-driven development with AI assistance
-- Quality metrics and KPIs
-- Shift-left testing strategies
-
-#### Case Studies
-- Real-world implementations
-- Lessons learned
-- ROI analysis
-- Tool comparisons
-
-### Who This Is For
-
-- **Software Engineers**: Learn how to integrate quality tools into your workflow
-- **QA Professionals**: Discover AI-powered testing strategies and tools
-- **DevOps Engineers**: Understand how to build quality into your pipelines
-- **Technical Leaders**: Make informed decisions about quality tooling investments
-- **Security Teams**: Explore AI-enhanced security testing and vulnerability management
-
-### Stay Connected
-
-This project is designed to be a living resource that evolves with the rapidly changing landscape of software quality tools and practices. We encourage community participation and welcome feedback.
-
----
-
-*Building better software through AI and modern tools, one commit at a time.*
+Found a mistake or want to add a tool? The site is open source on [GitHub]({{ site.github_repo }}). Tool data lives in a spreadsheet that is converted to JSON automatically; guide pages and articles are plain Markdown.

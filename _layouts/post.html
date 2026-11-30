@@ -1,19 +1,70 @@
 ---
 layout: default
 ---
+{%- assign words = content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 200 | plus: 1 -%}
+<div class="container post-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{{ '/' | relative_url }}">Home</a></li>
+      <li><a href="{{ '/blog/' | relative_url }}">Blog</a></li>
+      <li aria-current="page">{{ page.title | escape }}</li>
+    </ol>
+  </nav>
 
-<article class="post">
-  <header class="post-header">
-    <h1 class="post-title">{{ page.title | escape }}</h1>
-    <p class="post-meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
-      {% if page.author %}
-        • <span>{{ page.author }}</span>
-      {% endif %}
-    </p>
-  </header>
+  <article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+    <header class="post-header">
+      <p class="eyebrow">
+        <time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%B %-d, %Y" }}</time>
+        <span aria-hidden="true">·</span> {{ minutes }} min read
+      </p>
+      <h1 class="post-title" itemprop="headline">{{ page.title | escape }}</h1>
+      {%- if page.description -%}<p class="lead">{{ page.description }}</p>{%- endif -%}
+      <div class="byline">
+        <span class="avatar" aria-hidden="true">{{ page.author | slice: 0 }}</span>
+        <span><span itemprop="author">{{ page.author | default: site.author.name }}</span></span>
+      </div>
+      {%- if page.tags.size > 0 -%}
+      <ul class="tag-list" aria-label="Tags">
+        {%- for tag in page.tags -%}<li class="tag">{{ tag }}</li>{%- endfor -%}
+      </ul>
+      {%- endif -%}
+    </header>
 
-  <div class="post-content">
-    {{ content }}
-  </div>
-</article>
+    <div class="prose" itemprop="articleBody" data-toc-target>
+      {{ content }}
+    </div>
+
+    {%- if page.guide -%}
+    <aside class="callout callout-guide" aria-label="Related guide pages">
+      <p class="callout-title">Go deeper in the guide</p>
+      <ul class="link-list">
+        {%- for slug in page.guide -%}
+          {%- for doc in site.master -%}
+            {%- if doc.slug == slug -%}
+              <li><a href="{{ doc.url | relative_url }}">{{ doc.title }}</a> <span class="muted">– {{ doc.summary }}</span></li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+    </aside>
+    {%- endif -%}
+
+    {%- assign all_posts = site.posts | sort: "date" -%}
+    {%- for p in all_posts -%}
+      {%- if p.url == page.url -%}
+        {%- assign prev_idx = forloop.index0 | minus: 1 -%}
+        {%- if forloop.first == false -%}{%- assign prev_post = all_posts[prev_idx] -%}{%- endif -%}
+        {%- assign next_post = all_posts[forloop.index] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    <nav class="pager" aria-label="More posts">
+      {%- if prev_post -%}
+      <a class="pager-link pager-prev" href="{{ prev_post.url | relative_url }}"><span class="pager-label">← Older</span><span class="pager-title">{{ prev_post.title | escape }}</span></a>
+      {%- else -%}<span></span>{%- endif -%}
+      {%- if next_post -%}
+      <a class="pager-link pager-next" href="{{ next_post.url | relative_url }}"><span class="pager-label">Newer →</span><span class="pager-title">{{ next_post.title | escape }}</span></a>
+      {%- endif -%}
+    </nav>
+  </article>
+</div>

@@ -1,0 +1,26 @@
+---
+layout: null
+permalink: /search.json
+sitemap: false
+---
+[
+{%- assign sep = "" -%}
+{%- for doc in site.master -%}
+{{ sep }}  {"title": {{ doc.title | jsonify }}, "url": {{ doc.url | jsonify }}, "type": "Guide", "text": {{ doc.summary | append: " " | append: doc.content | strip_html | normalize_whitespace | truncate: 8000, "" | jsonify }}}
+{%- assign sep = "," -%}
+{%- endfor -%}
+{%- for post in site.posts -%}
+{{ sep }}  {"title": {{ post.title | jsonify }}, "url": {{ post.url | jsonify }}, "type": "Blog", "text": {{ post.description | append: " " | append: post.content | strip_html | normalize_whitespace | truncate: 8000, "" | jsonify }}}
+{%- assign sep = "," -%}
+{%- endfor -%}
+{%- assign about = site.pages | where: "url", "/about/" | first -%}
+{%- if about -%}
+{{ sep }}  {"title": {{ about.title | jsonify }}, "url": "/about/", "type": "Page", "text": {{ about.content | strip_html | normalize_whitespace | truncate: 4000, "" | jsonify }}}
+{%- assign sep = "," -%}
+{%- endif -%}
+{%- for tool in site.data.tools -%}
+{%- assign q = tool.Tools | url_encode -%}
+{{ sep }}  {"title": {{ tool.Tools | jsonify }}, "url": {{ "/qa-tools/?q=" | append: q | jsonify }}, "type": "Tool", "text": {{ tool.Description | append: " " | append: tool.Type | jsonify }}}
+{%- assign sep = "," -%}
+{%- endfor %}
+]

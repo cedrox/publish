@@ -1,41 +1,30 @@
-/**
- * Type definitions for the QA Tools Filter application
- */
+/** Shapes shared by the QA tools modules. */
 
-/**
- * Represents a software quality assurance tool from tools.json
- */
+export const SCORE_KEYS = {
+  output: 'Security Level (1 = very light output, 5 = rich output)',
+  importance: 'Importance (1 = specific, 5 = important)',
+  complexity: 'Implementation complexity  (1 = easy, 5 = complex)',
+  ai: 'Use AI  (1 = not at all, 5 = built on AI)',
+} as const;
+
 export interface Tool {
-  // Identity
-  Tools: string;                    // Tool name
-  Description: string;              // Tool description
-  
-  // Classification
-  Familly: string;                  // Category (e.g., "SAST/DAST", "DevOps")
-  Type: string;                     // Deployment type (e.g., "Agent", "Core", "Plugin", "UI")
-  
-  // Metrics (1-5 scale)
-  "Security Level (1 = very light output, 5 = rich output)": number | null;
-  "Importance (1 = specific, 5 = important)": number | null;
-  "Implementation complexity  (1 = easy, 5 = complex)": number | null;
-  "Use AI  (1 = not at all, 5 = built on AI)": number | null;
-  
-  // Attributes
-  Maturity: string;                 // e.g., "High", "Medium", "Low"
-  "Type of deployment needed": string;
-  
-  // Boolean Filters
-  "Is Local": boolean | null;
-  "Is Microsoft": boolean | null;
+  Tools: string;
+  Description: string;
+  Familly: string;
+  Type: string;
+  [SCORE_KEYS.output]: number | null;
+  [SCORE_KEYS.importance]: number | null;
+  [SCORE_KEYS.complexity]: number | null;
+  [SCORE_KEYS.ai]: number | null;
+  Maturity: string;
+  'Type of deployment needed': string;
+  'Is Local': boolean | null;
+  'Is Microsoft': boolean | null;
   API: boolean | null;
-  "Available as quality gate": boolean | null;
-  
-  // Metadata
+  'Available as quality gate': boolean | null;
   Owner: string;
-  "Product Link": string;
-  "Logo URL": string;
-  
-  // Lifecycle Phase Coverage (nullable booleans)
+  'Product Link': string;
+  'Logo URL': string;
   Code: boolean | null;
   Build: boolean | null;
   Test: boolean | null;
@@ -44,32 +33,51 @@ export interface Tool {
   operate: boolean | null;
   monitor: boolean | null;
   plan: boolean | null;
-  
   Demo: string | null;
 }
 
-/**
- * Represents the current user-selected filter state
- */
+export type SortKey = 'name' | 'importance' | 'ai' | 'complexity';
+
 export interface FilterState {
-  // Dropdown filters (null = "All" / no filter)
-  selectedCategory: string | null;
-  selectedType: string | null;
-  
-  // Boolean filters (null = unchecked, true = checked)
-  filterIsMicrosoft: boolean | null;
-  filterIsLocal: boolean | null;
-  filterHasAPI: boolean | null;
-  filterQualityGate: boolean | null;
-  
-  // Text search
-  searchQuery: string;
+  query: string;
+  family: string;
+  type: string;
+  maturity: string;
+  phase: string;
+  microsoft: boolean;
+  local: boolean;
+  api: boolean;
+  gate: boolean;
+  sort: SortKey;
 }
 
-/**
- * Represents available filter options extracted from the dataset
- */
-export interface FilterOptions {
-  categories: string[];  // Unique values from Tool.Familly
-  types: string[];       // Unique values from Tool.Type
+export interface Phase {
+  id: string;
+  label: string;
+  field: keyof Tool;
 }
+
+/** Software lifecycle phases, in delivery order. */
+export const PHASES: Phase[] = [
+  { id: 'plan', label: 'Plan', field: 'plan' },
+  { id: 'code', label: 'Code', field: 'Code' },
+  { id: 'build', label: 'Build', field: 'Build' },
+  { id: 'test', label: 'Test', field: 'Test' },
+  { id: 'release', label: 'Release', field: 'release' },
+  { id: 'deploy', label: 'Deploy', field: 'deploy' },
+  { id: 'operate', label: 'Operate', field: 'operate' },
+  { id: 'monitor', label: 'Monitor', field: 'monitor' },
+];
+
+export const EMPTY_STATE: FilterState = {
+  query: '',
+  family: '',
+  type: '',
+  maturity: '',
+  phase: '',
+  microsoft: false,
+  local: false,
+  api: false,
+  gate: false,
+  sort: 'name',
+};

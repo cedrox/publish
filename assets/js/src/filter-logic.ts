@@ -1,83 +1,66 @@
-/**
- * filter-logic.ts
- * Core filtering logic for QA tools
- */
+import { PHASES, SCORE_KEYS, type FilterState, type Tool } from './types.js';
 
-import { Tool, FilterState, FilterOptions } from './types.js';
-
-/**
- * Extract unique filter options from the tools dataset
- * @param tools - Array of all tools
- * @returns FilterOptions containing unique categories and types
- */
-export function extractFilterOptions(tools: Tool[]): FilterOptions {
-  const categories = new Set<string>();
-  const types = new Set<string>();
-
-  tools.forEach(tool => {
-    // Extract category (Familly field)
-    if (tool.Familly && tool.Familly.trim()) {
-      categories.add(tool.Familly.trim());
-    }
-
-    // Extract type
-    if (tool.Type && tool.Type.trim()) {
-      types.add(tool.Type.trim());
-    }
-  });
-
-  return {
-    categories: Array.from(categories).sort(),
-    types: Array.from(types).sort()
-  };
+/** The source data spells "Test runtime" as "Test Rutime"; show the corrected label but keep the raw value for filtering. */
+export function typeLabel(type: string): string {
+  return type.replace(/Rutime/gi, 'runtime');
 }
 
-/**
- * Filter tools based on the current filter state
- * Uses AND logic: all selected filters must match
- * @param tools - Array of all tools to filter
- * @param state - Current filter state
- * @returns Filtered array of tools
- */
-export function filterTools(tools: Tool[], state: FilterState): Tool[] {
-  return tools.filter(tool => {
-    // Category filter (Familly field)
-    if (state.selectedCategory && tool.Familly !== state.selectedCategory) {
-      return false;
-    }
+export function unique(values: string[]): string[] {
+  return Array.from(new Set(values.filter((v) => v && v.trim() !== ''))).sort((a, b) => a.localeCompare(b));
+}
 
-    // Type filter
-    if (state.selectedType && tool.Type !== state.selectedType) {
-      return false;
-    }
+function haystack(tool: Tool): string {
+  return [
+    tool.Tools,
+    tool.Description,
+    tool.Owner,
+    tool.Familly,
+    tool.Type,
+    typeLabel(tool.Type),
+    tool['Type of deployment needed'],
+  ]
+    .join(' ')
+    .toLowerCase();
+}
 
-    // Boolean filters - only filter if explicitly true/false (not null)
-    if (state.filterIsMicrosoft !== null && tool['Is Microsoft'] !== state.filterIsMicrosoft) {
-      return false;
-    }
+export function matchesFilters(tool: Tool, state: FilterState): boolean {
+  if (state.family && tool.Familly !== state.family) return false;
+  if (state.type && tool.Type !== state.type) return false;
+  if (state.maturity && tool.Maturity !== state.maturity) return false;
+  if (state.microsoft && tool['Is Microsoft'] !== true) return false;
+  if (state.local && tool['Is Local'] !== true) return false;
+  if (state.api && tool.API !== true) return false;
+  if (state.gate && tool['Available as quality gate'] !== true) return false;
 
-    if (state.filterIsLocal !== null && tool['Is Local'] !== state.filterIsLocal) {
-      return false;
-    }
+  if (state.phase) {
+    const phase = PHASES.find((p) => p.id === state.phase);
+    if (phase && tool[phase.field] !== true) return false;
+  }
 
-    if (state.filterHasAPI !== null && tool.API !== state.filterHasAPI) {
-      return false;
-    }
+  const tokens = state.query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length > 0) {
+    const text = haystack(tool);
+    if (!tokens.every((token) => text.includes(token))) return false;
+  }
+  return true;
+}
 
-    if (state.filterQualityGate !== null && tool['Available as quality gate'] !== state.filterQualityGate) {
-      return false;
-    }
+function score(tool: Tool, key: keyof typeof SCORE_KEYS): number {
+  return tool[SCORE_KEYS[key]] ?? 0;
+}
 
-    // Search filter - case-insensitive partial match on tool name
-    if (state.searchQuery) {
-      const query = state.searchQuery.toLowerCase();
-      const toolName = (tool.Tools || '').toLowerCase();
-      if (!toolName.includes(query)) {
-        return false;
-      }
-    }
+export function applyFilters(tools: Tool[], state: FilterState): Tool[] {
+  const result = tools.filter((tool) => matchesFilters(tool, state));
+  const byName = (a: Tool, b: Tool) => a.Tools.localeCompare(b.Tools);
 
-    // All filters passed
-    return true;
-  });
+  switch (state.sort) {
+    case 'importance':
+      return result.sort((a, b) => score(b, 'importance') - score(a, 'importance') || byName(a, b));
+    case 'ai':
+      return result.sort((a, b) => score(b, 'ai') - score(a, 'ai') || byName(a, b));
+    case 'complexity':
+      return result.sort((a, b) => score(a, 'complexity') - score(b, 'complexity') || byName(a, b));
+    default:
+      return result.sort(byName);
+  }
 }

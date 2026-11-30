@@ -1,0 +1,29 @@
+<figure class="diagram">
+  <svg viewBox="0 0 720 340" role="img" aria-labelledby="dg-pyr-t dg-pyr-d">
+    <title id="dg-pyr-t">The test pyramid</title>
+    <desc id="dg-pyr-d">A four-layer pyramid. Unit tests form the wide base, then integration tests, then end-to-end tests, with manual exploratory testing at the narrow top. Lower layers are faster, cheaper and more numerous.</desc>
+    <polygon points="190,20 234,88 146,88" class="d-slate"/>
+    <polygon points="144,92 236,92 279,158 101,158" class="d-orange"/>
+    <polygon points="99,162 281,162 324,228 56,228" class="d-indigo"/>
+    <polygon points="54,232 326,232 370,300 10,300" class="d-teal"/>
+    <text x="190" y="80" text-anchor="middle" class="d-label" font-size="13">Manual</text>
+    <text x="190" y="131" text-anchor="middle" class="d-label">E2E</text>
+    <text x="190" y="200" text-anchor="middle" class="d-label">Integration</text>
+    <text x="190" y="271" text-anchor="middle" class="d-label">Unit</text>
+    <line x1="236" y1="62" x2="400" y2="62" class="d-dash"/>
+    <line x1="270" y1="128" x2="400" y2="128" class="d-dash"/>
+    <line x1="300" y1="196" x2="400" y2="196" class="d-dash"/>
+    <line x1="340" y1="266" x2="400" y2="266" class="d-dash"/>
+    <text x="410" y="58" class="d-txt">Exploratory and usability</text>
+    <text x="410" y="78" class="d-txt-sm">People find what scripts cannot</text>
+    <text x="410" y="124" class="d-txt">End-to-end and UI</text>
+    <text x="410" y="144" class="d-txt-sm">A few critical user journeys</text>
+    <text x="410" y="192" class="d-txt">Integration and API</text>
+    <text x="410" y="212" class="d-txt-sm">Real dependencies, contracts, data access</text>
+    <text x="410" y="262" class="d-txt">Unit</text>
+    <text x="410" y="282" class="d-txt-sm">Many, fast, run on every change</text>
+    <text x="410" y="312" class="d-txt-xs">Higher up: slower, costlier, more brittle.</text>
+    <text x="410" y="328" class="d-txt-xs">Lower down: faster, cheaper, more precise.</text>
+  </svg>
+  <figcaption>The automation pyramid: invest most where feedback is fastest.</figcaption>
+</figure>

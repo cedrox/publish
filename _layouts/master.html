@@ -1,0 +1,75 @@
+---
+layout: default
+---
+{%- assign docs = site.master | sort: "order" -%}
+{%- assign parts = docs | group_by: "part" -%}
+{%- for d in docs -%}
+  {%- if d.url == page.url -%}
+    {%- assign prev_idx = forloop.index0 | minus: 1 -%}
+    {%- if forloop.first == false -%}{%- assign prev_doc = docs[prev_idx] -%}{%- endif -%}
+    {%- assign next_doc = docs[forloop.index] -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign words = content | strip_html | number_of_words -%}
+<div class="container guide-grid{% if page.toc == false %} no-toc{% endif %}">
+  <aside class="guide-nav" aria-label="Guide contents">
+    <p class="guide-nav-title"><a href="{{ '/master/' | relative_url }}">The Guide</a></p>
+    {%- for part in parts -%}
+    <p class="guide-nav-part">{{ part.name }}</p>
+    <ol>
+      {%- for d in part.items -%}
+      <li><a href="{{ d.url | relative_url }}"{% if d.url == page.url %} aria-current="page"{% endif %}>{{ d.title }}</a></li>
+      {%- endfor -%}
+    </ol>
+    {%- endfor -%}
+  </aside>
+
+  <article class="guide-article">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ '/' | relative_url }}">Home</a></li>
+        <li><a href="{{ '/master/' | relative_url }}">Guide</a></li>
+        <li>{{ page.part }}</li>
+        <li aria-current="page">{{ page.title | escape }}</li>
+      </ol>
+    </nav>
+
+    <header class="page-header">
+      <p class="eyebrow">{{ page.part }} · {{ words | divided_by: 200 | plus: 1 }} min read</p>
+      <h1 class="page-title">{{ page.title | escape }}</h1>
+      {%- if page.summary -%}<p class="lead">{{ page.summary }}</p>{%- endif -%}
+    </header>
+
+    <div class="prose{% if page.wide %} prose-wide{% endif %}" data-toc-target>
+      {{ content }}
+    </div>
+
+    {%- if page.tool_types -%}
+    <aside class="callout callout-tools" aria-label="Related tools">
+      <p class="callout-title">Tools for this topic</p>
+      <p class="chip-row">
+        {%- for t in page.tool_types -%}
+        <a class="chip chip-link" href="{{ '/qa-tools/' | relative_url }}?type={{ t | uri_escape }}">{{ t | replace: "Rutime", "runtime" }}</a>
+        {%- endfor -%}
+        <a class="chip chip-link chip-all" href="{{ '/qa-tools/' | relative_url }}">All tools →</a>
+      </p>
+    </aside>
+    {%- endif -%}
+
+    <nav class="pager" aria-label="Guide navigation">
+      {%- if prev_doc -%}
+      <a class="pager-link pager-prev" href="{{ prev_doc.url | relative_url }}"><span class="pager-label">← Previous</span><span class="pager-title">{{ prev_doc.title | escape }}</span></a>
+      {%- else -%}<span></span>{%- endif -%}
+      {%- if next_doc -%}
+      <a class="pager-link pager-next" href="{{ next_doc.url | relative_url }}"><span class="pager-label">Next →</span><span class="pager-title">{{ next_doc.title | escape }}</span></a>
+      {%- endif -%}
+    </nav>
+  </article>
+
+  {%- if page.toc != false -%}
+  <aside class="page-toc" aria-label="On this page" id="page-toc" hidden>
+    <p class="page-toc-title">On this page</p>
+    <ul id="page-toc-list"></ul>
+  </aside>
+  {%- endif -%}
+</div>

@@ -1,0 +1,53 @@
+<figure class="diagram">
+  <svg viewBox="0 0 720 280" role="img" aria-labelledby="dg-gate-t dg-gate-d">
+    <title id="dg-gate-t">Quality gates along the delivery pipeline</title>
+    <desc id="dg-gate-d">Five stages from left to right: local development, pull request, main branch, release and production. Each stage lists the checks that act as a gate before the change moves on.</desc>
+    <defs>
+      <marker id="dg-gate-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="d-arrow-head"/></marker>
+    </defs>
+    <rect x="12" y="28" width="120" height="48" rx="10" class="d-teal"/>
+    <rect x="156" y="28" width="120" height="48" rx="10" class="d-indigo"/>
+    <rect x="300" y="28" width="120" height="48" rx="10" class="d-indigo"/>
+    <rect x="444" y="28" width="120" height="48" rx="10" class="d-orange"/>
+    <rect x="588" y="28" width="120" height="48" rx="10" class="d-slate"/>
+    <text x="72" y="57" text-anchor="middle" class="d-txt-w">Local</text>
+    <text x="216" y="57" text-anchor="middle" class="d-txt-w">Pull request</text>
+    <text x="360" y="57" text-anchor="middle" class="d-txt-w">Main</text>
+    <text x="504" y="57" text-anchor="middle" class="d-txt-w">Release</text>
+    <text x="648" y="57" text-anchor="middle" class="d-txt-w">Production</text>
+    <line x1="134" y1="52" x2="152" y2="52" class="d-arrow" marker-end="url(#dg-gate-arrow)"/>
+    <line x1="278" y1="52" x2="296" y2="52" class="d-arrow" marker-end="url(#dg-gate-arrow)"/>
+    <line x1="422" y1="52" x2="440" y2="52" class="d-arrow" marker-end="url(#dg-gate-arrow)"/>
+    <line x1="566" y1="52" x2="584" y2="52" class="d-arrow" marker-end="url(#dg-gate-arrow)"/>
+    <rect x="12" y="92" width="120" height="150" rx="10" class="d-box-soft"/>
+    <rect x="156" y="92" width="120" height="150" rx="10" class="d-box-soft"/>
+    <rect x="300" y="92" width="120" height="150" rx="10" class="d-box-soft"/>
+    <rect x="444" y="92" width="120" height="150" rx="10" class="d-box-soft"/>
+    <rect x="588" y="92" width="120" height="150" rx="10" class="d-box-soft"/>
+    <g class="d-txt-sm">
+      <text x="24" y="120">Unit tests</text>
+      <text x="24" y="144">Linters, analyzers</text>
+      <text x="24" y="168">Whole app via Aspire</text>
+      <text x="24" y="192">E2E, no deployment</text>
+      <text x="168" y="120">Build and unit</text>
+      <text x="168" y="144">Integration tests</text>
+      <text x="168" y="168">SAST, secret scan</text>
+      <text x="168" y="192">AI-assisted review</text>
+      <text x="168" y="216">Human approval</text>
+      <text x="312" y="120">Full integration</text>
+      <text x="312" y="144">E2E on an</text>
+      <text x="312" y="164">ephemeral env</text>
+      <text x="312" y="192">Dependency scan</text>
+      <text x="456" y="120">Smoke tests</text>
+      <text x="456" y="144">Performance baseline</text>
+      <text x="456" y="168">Approval gate</text>
+      <text x="456" y="192">Versioned artifact</text>
+      <text x="600" y="120">Synthetic checks</text>
+      <text x="600" y="144">Monitoring, alerts</text>
+      <text x="600" y="168">Canary release</text>
+      <text x="600" y="192">Rollback plan</text>
+    </g>
+    <text x="360" y="268" text-anchor="middle" class="d-txt-xs">Every stage is a gate: a failing check stops the change and points to the commit that caused it.</text>
+  </svg>
+  <figcaption>Quality gates move left: the earlier a check runs, the cheaper the fix.</figcaption>
+</figure>

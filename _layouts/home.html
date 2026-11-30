@@ -1,26 +1,103 @@
 ---
 layout: default
 ---
+{%- assign latest = site.posts | slice: 0, 3 -%}
+{%- assign guide_pages = site.master | sort: "order" -%}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">A practical guide to software quality</p>
+      <h1 class="hero-title">Ship with confidence in the <span class="grad-text">age of AI</span>.</h1>
+      <p class="lead">{{ site.description }}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="{{ '/master/' | relative_url }}">Read the guide</a>
+        <a class="btn btn-secondary" href="{{ '/qa-tools/' | relative_url }}">Explore {{ site.data.tools.size }} QA tools</a>
+      </div>
+      <dl class="stat-row">
+        <div class="stat"><dt>Guide pages</dt><dd>{{ guide_pages.size }}</dd></div>
+        <div class="stat"><dt>Articles</dt><dd>{{ site.posts.size }}</dd></div>
+        <div class="stat"><dt>Tools catalogued</dt><dd>{{ site.data.tools.size }}</dd></div>
+      </dl>
+    </div>
+    <div class="hero-visual">
+      {% include diagrams/hero.html %}
+    </div>
+  </div>
+</section>
 
-<div class="home">
-  {{ content }}
+<section class="section" aria-labelledby="path-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="path-title">Start here: a path through the guide</h2>
+      <p class="muted">Three steps, from <em>why</em> to <em>how</em>. Each page stands on its own.</p>
+    </div>
+    <ol class="path-grid">
+      <li class="path-card">
+        <span class="path-step">1</span>
+        <h3>Decide your strategy</h3>
+        <p>Why we test, how risk shapes the effort, and how much automation is enough for <em>your</em> project.</p>
+        <a class="text-link" href="{{ '/master/test-strategy/' | relative_url }}">Test strategy →</a>
+      </li>
+      <li class="path-card">
+        <span class="path-step">2</span>
+        <h3>Know the landscape</h3>
+        <p>The test pyramid, the types of tests, and the tool families that fit each layer.</p>
+        <a class="text-link" href="{{ '/master/testing-landscape/' | relative_url }}">Testing landscape →</a>
+      </li>
+      <li class="path-card">
+        <span class="path-step">3</span>
+        <h3>Put it into practice</h3>
+        <p>Environments, quality gates, test data, and where AI agents genuinely help.</p>
+        <a class="text-link" href="{{ '/master/environments-and-quality-gates/' | relative_url }}">Environments &amp; gates →</a>
+      </li>
+    </ol>
+  </div>
+</section>
 
-  {% if site.posts.size > 0 %}
-    <h2 class="post-list-heading">Recent Articles</h2>
-    <ul class="post-list">
-      {% for post in site.posts %}
-        <li>
-          <span class="post-meta">{{ post.date | date: "%b %-d, %Y" }}</span>
-          <h3>
-            <a class="post-link" href="{{ post.url | relative_url }}">
-              {{ post.title | escape }}
-            </a>
-          </h3>
-          {% if post.excerpt %}
-            {{ post.excerpt }}
-          {% endif %}
-        </li>
-      {% endfor %}
+<section class="section section-tint" aria-labelledby="calc-title">
+  <div class="container feature">
+    <div>
+      <p class="eyebrow">Interactive</p>
+      <h2 id="calc-title">How much QA does your project need?</h2>
+      <p>Answer four questions about maturity, risk, team and scale. Get a score, a recommended automation level and a test-pyramid split to start from.</p>
+      <a class="btn btn-primary" href="{{ '/master/qa-strategy-calculator/' | relative_url }}">Open the calculator</a>
+    </div>
+    <ul class="feature-list" aria-label="Calculator output">
+      <li><strong>Score</strong> from 8 to 40</li>
+      <li><strong>Level</strong> Minimal → Enterprise</li>
+      <li><strong>Automation</strong> target percentage</li>
+      <li><strong>Pyramid</strong> unit / integration / E2E mix</li>
     </ul>
-  {% endif %}
-</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="latest-title">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <h2 id="latest-title">Latest articles</h2>
+      <a class="text-link" href="{{ '/blog/' | relative_url }}">All articles →</a>
+    </div>
+    <div class="card-grid">
+      {%- for post in latest -%}
+        {% include post-card.html post=post %}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" aria-labelledby="tools-title">
+  <div class="container feature">
+    <div>
+      <p class="eyebrow">Catalogue</p>
+      <h2 id="tools-title">A curated map of QA tooling</h2>
+      <p>{{ site.data.tools.size }} tools scored for security output, importance, implementation effort and AI usage, with lifecycle coverage from plan to monitor. Filter by family, type, Microsoft, local, API or quality-gate support.</p>
+      <a class="btn btn-secondary" href="{{ '/qa-tools/' | relative_url }}">Browse the tools</a>
+    </div>
+    <div class="chip-cloud" aria-label="Popular tool types">
+      {%- assign tool_types = "Security,Test Rutime,Performance,API,Linter,E2E,Unit,Mock,Chaos,AI Eval" | split: "," -%}
+      {%- for t in tool_types -%}
+      <a class="chip chip-link" href="{{ '/qa-tools/' | relative_url }}?type={{ t | uri_escape }}">{{ t | replace: "Rutime", "runtime" }}</a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>

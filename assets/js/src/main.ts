@@ -1,70 +1,44 @@
-/**
- * Main entry point for the QA Tools Filter application
- * Initializes the application when the DOM is ready
- */
-
-import type { Tool } from './types.js';
 import { loadTools } from './data-loader.js';
-import { showLoading, hideLoading, renderTools, showError } from './ui-renderer.js';
-import { initializeFilters } from './filter-controls.js';
+import { applyStateToControls, bindControls, populateOptions, sanitiseState } from './filter-controls.js';
+import { applyFilters } from './filter-logic.js';
+import { renderTools, updateCount } from './ui-renderer.js';
+import { readState, writeState } from './url-state.js';
+import type { FilterState, Tool } from './types.js';
 
-// Store loaded tools globally for filtering
-let allTools: Tool[] = [];
+async function init(): Promise<void> {
+  const container = document.getElementById('tools-container');
+  const loading = document.getElementById('loading-indicator');
+  const errorBox = document.getElementById('error-message');
+  const count = document.getElementById('result-count');
+  if (!container) return;
 
-/**
- * Initialize the application
- */
-async function initializeApp(): Promise<void> {
-  console.log('[MAIN] QA Tools Filter application initializing...');
-  console.log('[MAIN] DOM loaded, starting initialization');
-  
+  loading?.classList.remove('hidden');
+  let tools: Tool[];
   try {
-    // Show loading indicator
-    console.log('[MAIN] Showing loading indicator');
-    showLoading();
-    
-    // Load tools from JSON
-    console.log('[MAIN] Loading tools data...');
-    allTools = await loadTools();
-    console.log(`[MAIN] Successfully loaded ${allTools.length} tools`);
-    
-    // Initialize filter controls
-    console.log('[MAIN] Initializing filter controls...');
-    initializeFilters(allTools);
-    console.log('[MAIN] Filter controls initialized');
-    
-    // Render all tools initially
-    console.log('[MAIN] Rendering tools...');
-    renderTools(allTools);
-    console.log('[MAIN] Tools rendered');
-    
-    // Hide loading indicator
-    console.log('[MAIN] Hiding loading indicator');
-    hideLoading();
-    
-    console.log('[MAIN] ✅ Application initialized successfully');
-    
+    tools = await loadTools();
   } catch (error) {
-    // Hide loading indicator
-    hideLoading();
-    
-    // Display error message
-    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
-    showError(errorMessage);
-    
-    console.error('[MAIN] ❌ Failed to initialize application:', error);
-    console.error('[MAIN] Error details:', {
-      name: error instanceof Error ? error.name : 'Unknown',
-      message: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : 'No stack trace'
-    });
+    loading?.classList.add('hidden');
+    if (errorBox) {
+      errorBox.textContent = error instanceof Error ? error.message : 'Something went wrong loading the tools.';
+      errorBox.classList.remove('hidden');
+    }
+    return;
   }
+  loading?.classList.add('hidden');
+
+  const options = populateOptions(tools);
+  const initial = sanitiseState(readState(window.location.search), options);
+  applyStateToControls(initial);
+
+  const render = (state: FilterState) => {
+    const results = applyFilters(tools, state);
+    renderTools(container, results);
+    updateCount(count, results.length, tools.length);
+    writeState(state);
+  };
+
+  bindControls(render);
+  render(initial);
 }
 
-// Initialize application when DOM is ready
-console.log('[MAIN] Script loaded, waiting for DOMContentLoaded...');
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('[MAIN] DOMContentLoaded event fired, calling initializeApp()');
-  initializeApp();
-});
-
+void init();

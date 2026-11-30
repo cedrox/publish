@@ -1,0 +1,12 @@
+- title: Guide
+  url: /master/
+  match: /master/
+- title: Blog
+  url: /blog/
+  match: /blog/
+- title: QA Tools
+  url: /qa-tools/
+  match: /qa-tools/
+- title: About
+  url: /about/
+  match: /about/

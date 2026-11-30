@@ -1,207 +1,129 @@
 ---
 layout: post
-title: "GitHub Advanced Security: Best Practices for Code Protection"
-date: 2024-02-01 09:30:00 -0000
-categories: security github devsecops
+title: "GitHub Advanced Security: best practices for code protection"
+description: "How to turn on code scanning, secret scanning and dependency review so they actually reduce risk instead of producing noise."
+date: 2024-02-01 09:30:00 +0000
+tags: [security, github, devsecops]
+guide: [environments-and-quality-gates, types-of-tests]
 ---
 
-GitHub Advanced Security (GHAS) provides enterprise-grade security features that help developers identify and fix vulnerabilities before they reach production. This guide covers best practices for leveraging GHAS to elevate your software quality and security posture.
+Security testing is still testing, and like any other testing it only works if it runs early, runs automatically and produces results people trust. GitHub Advanced Security (GHAS) bundles three capabilities that fit that description: **code scanning**, **secret scanning** and **dependency review**. This post covers how to adopt them so they reduce risk rather than generate a wall of alerts nobody reads.
 
-## Understanding GitHub Advanced Security
+## The three pillars
 
-GHAS consists of three core features:
+| Capability | Finds | Typical moment |
+|---|---|---|
+| **Code scanning** | Vulnerabilities in your own code (injection, unsafe deserialisation, path traversal) | On every pull request, plus a scheduled run |
+| **Secret scanning** | Tokens, keys and passwords committed to the repository | On push, before the secret lands |
+| **Dependency review** | Known-vulnerable or disallowed packages introduced by a change | On every pull request |
 
-1. **Code Scanning**: Automated security analysis to find vulnerabilities
-2. **Secret Scanning**: Detection of exposed credentials and tokens
-3. **Dependency Review**: Assessment of dependency vulnerabilities
+Together they sit in the "code" and "build" stages of the pipeline, the cheapest place to find a security problem.
 
-## Code Scanning with CodeQL
+## Code scanning with CodeQL
 
-CodeQL is GitHub's semantic code analysis engine that treats code as data, enabling powerful security queries.
-
-### Setting Up Code Scanning
-
-Create a `.github/workflows/codeql-analysis.yml` file:
+CodeQL treats your code as a queryable database and runs queries that look for vulnerability patterns. A minimal workflow:
 
 ```yaml
-name: "CodeQL"
+name: CodeQL
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   schedule:
-    - cron: '0 0 * * 1'
+    - cron: "0 5 * * 1"   # weekly, catches newly published queries
 
 jobs:
   analyze:
-    name: Analyze
     runs-on: ubuntu-latest
     permissions:
       security-events: write
+      contents: read
     strategy:
       matrix:
-        language: [ 'javascript', 'python' ]
+        language: [csharp, javascript-typescript]
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v3
-    - name: Initialize CodeQL
-      uses: github/codeql-action/init@v2
-      with:
-        languages: ${{ matrix.language }}
-    - name: Autobuild
-      uses: github/codeql-action/autobuild@v2
-    - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v2
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: {% raw %}${{ matrix.language }}{% endraw %}
+          queries: security-extended
+      - uses: github/codeql-action/autobuild@v3
+      - uses: github/codeql-action/analyze@v3
 ```
 
-### Best Practices for Code Scanning
+Notes that save pain later:
 
-1. **Run on Every Pull Request**: Catch vulnerabilities before merge
-2. **Schedule Regular Scans**: Weekly scans catch newly discovered CVEs
-3. **Customize Queries**: Add custom CodeQL queries for your security requirements
-4. **Set Up Branch Protection**: Require passing scans before merge
-5. **Review and Triage Alerts**: Don't just generate alerts—fix them
+- **Run on pull requests**, so findings show as annotations in the diff while the author still remembers the code.
+- **Keep the scheduled run.** New queries are published regularly; a weekly scan finds old code with new rules.
+- **Start with the default query suite**, then move to `security-extended` once the team is comfortable with the volume.
+- **Compiled languages need a working build.** If autobuild fails, replace it with explicit build commands.
 
-## Secret Scanning
+## Secret scanning and push protection
 
-Secret scanning automatically detects exposed credentials in your repositories.
+Secret scanning looks for known token formats. **Push protection** goes further: it blocks the push *before* the secret enters history. Turn push protection on. Cleaning a leaked secret out of history is far more expensive than stopping it at the door.
 
-### Protecting Against Secret Leaks
+Practical rules:
 
-- **Enable Secret Scanning**: Turn it on for all repositories
-- **Configure Push Protection**: Block commits containing secrets
-- **Set Up Secret Scanning Alerts**: Notify security teams immediately
-- **Use Secret Management Tools**: Store secrets in GitHub Secrets, Azure Key Vault, or AWS Secrets Manager
-- **Rotate Compromised Secrets**: Have a response plan for detected leaks
+- **Treat every detected secret as compromised.** Rotate it first, then clean up.
+- **Allow bypass only with a reason**, and review bypasses periodically.
+- **Keep secrets out of code entirely.** Use a secret manager or managed identity, and have tests read credentials from the environment.
 
-### Preventing Secret Exposure
+## Dependency review and Dependabot
 
-```bash
-# Use environment variables
-export DATABASE_PASSWORD=$(cat /secure/location/password)
-
-# Never commit:
-# - API keys
-# - Database passwords
-# - Private keys
-# - OAuth tokens
-# - Service credentials
-```
-
-## Dependency Review and Dependabot
-
-Keep dependencies secure and up-to-date:
-
-### Enable Dependabot
-
-Create `.github/dependabot.yml`:
+Most of your running code is not yours. Two features keep it in check:
 
 ```yaml
-version: 2
-updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    reviewers:
-      - "security-team"
-    labels:
-      - "dependencies"
-      - "security"
+name: Dependency review
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
 ```
 
-### Best Practices for Dependencies
+- **Dependency review** blocks a pull request that introduces a vulnerable package (and can enforce a licence policy).
+- **Dependabot** opens pull requests to update dependencies and fix known vulnerabilities. Group minor updates so you do not drown in PRs.
 
-1. **Review Dependency Alerts**: Check Dependabot alerts regularly
-2. **Approve Safe Updates Quickly**: Automate low-risk dependency updates
-3. **Test Before Merging**: Run full test suite on dependency updates
-4. **Monitor Transitive Dependencies**: Vulnerabilities hide in sub-dependencies
-5. **Keep Dependencies Minimal**: Fewer dependencies = smaller attack surface
+## Make it a gate, but earn the right to
 
-## Security Policies and Reporting
+A scanner that blocks the pipeline on day one, with two hundred inherited findings, will be disabled by Friday. A rollout that works:
 
-### Create a Security Policy
+1. **Observe.** Enable everything in non-blocking mode and look at the volume.
+2. **Triage the backlog once.** Fix the critical items, dismiss false positives with a documented reason, schedule the rest.
+3. **Block only on new findings.** Pull requests must not *introduce* high-severity alerts; legacy debt is handled separately.
+4. **Require the checks.** Use branch protection or rulesets so the checks must pass before merge.
+5. **Review the numbers monthly.** Open alerts, mean time to fix, bypass count.
 
-Add `SECURITY.md` to your repository:
+## Reduce the noise
 
-```markdown
-# Security Policy
+Noise is the real enemy of security tooling. Fight it deliberately:
 
-## Reporting a Vulnerability
+- **Dismiss with a reason**, so the same false positive does not return.
+- **Tune queries and paths.** Exclude generated code and test fixtures from analysis where it makes sense.
+- **Assign owners.** An alert without an owner is just a number. Route alerts to the team that owns the code.
+- **Prioritise by exposure.** A medium finding on an internet-facing endpoint can matter more than a high one in an internal tool.
 
-Please report security vulnerabilities to security@example.com.
+## Where this fits in your test strategy
 
-We will respond within 48 hours with next steps.
+Security checks are one layer. Pair them with:
 
-## Supported Versions
+- **Unit tests** for authorisation rules and input validation.
+- **API tests** that assert 401 and 403 behaviour.
+- **DAST** against a running environment, which finds issues static analysis cannot see.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.x     | :white_check_mark: |
-| 1.x     | :x:                |
-```
+You can browse security-focused tools in the [QA Tools catalogue]({{ '/qa-tools/?family=SAST' | relative_url }}).
 
-## Integration with CI/CD
+## Takeaways
 
-Integrate GHAS into your development workflow:
-
-1. **Fail Builds on High-Severity Issues**: Don't deploy vulnerable code
-2. **Generate Reports**: Track security metrics over time
-3. **Automate Fixes**: Use automated PR generation for simple fixes
-4. **Security Training**: Educate developers on common vulnerabilities
-
-## Metrics and KPIs
-
-Track these security metrics:
-
-- Mean Time to Remediation (MTTR) for vulnerabilities
-- Number of vulnerabilities detected vs. fixed
-- Coverage of code scanning across repositories
-- Time from vulnerability disclosure to patch deployment
-- Percentage of dependencies with known vulnerabilities
-
-## Advanced Tips
-
-### Custom CodeQL Queries
-
-Write custom queries for your specific security requirements:
-
-```ql
-import javascript
-
-from CallExpr call
-where call.getCalleeName() = "eval"
-select call, "Potentially dangerous use of eval()"
-```
-
-### Automate Security Reviews
-
-Use GitHub Actions to automate security checks:
-
-- SAST (Static Application Security Testing)
-- DAST (Dynamic Application Security Testing)
-- Container scanning
-- Infrastructure as Code scanning
-
-## ROI of GitHub Advanced Security
-
-Organizations using GHAS report:
-
-- 70% reduction in vulnerability remediation time
-- 85% of vulnerabilities caught before production
-- 50% decrease in security incidents
-- Improved developer security awareness
-- Better compliance audit results
-
-## Conclusion
-
-GitHub Advanced Security provides powerful tools for building secure software. By implementing these best practices, you can:
-
-- Catch vulnerabilities early in development
-- Prevent secret leaks and credential exposure
-- Keep dependencies secure and up-to-date
-- Build a security-first development culture
-
-Security is not a one-time effort—it's a continuous practice. Start implementing these strategies today to elevate your software quality and protect your users.
+- Turn on **push protection** first; it is the cheapest win.
+- Run **code scanning on pull requests** and on a schedule.
+- Add **dependency review** to stop new vulnerable packages at the door.
+- Roll out in stages: observe, triage, block new findings, then enforce.
+- Treat alert noise as a defect and fix it.

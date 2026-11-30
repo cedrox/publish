@@ -1,0 +1,38 @@
+<figure class="diagram">
+  <svg viewBox="0 0 720 400" role="img" aria-labelledby="dg-risk-t dg-risk-d">
+    <title id="dg-risk-t">Risk and impact matrix</title>
+    <desc id="dg-risk-d">A two by two grid. High risk and high impact: unit, integration, end-to-end, performance and security tests. High risk and low impact: unit, integration and monitoring. Low risk and high impact: integration, end-to-end and rollback testing. Low risk and low impact: basic unit and smoke tests.</desc>
+    <text transform="translate(22 190) rotate(-90)" text-anchor="middle" class="d-txt-sm">Likelihood of failure (risk)</text>
+    <text x="395" y="388" text-anchor="middle" class="d-txt-sm">Business impact of a failure</text>
+    <text x="70" y="108" text-anchor="end" class="d-txt-xs">High</text>
+    <text x="70" y="298" text-anchor="end" class="d-txt-xs">Low</text>
+    <text x="90" y="372" class="d-txt-xs">Low</text>
+    <text x="700" y="372" text-anchor="end" class="d-txt-xs">High</text>
+
+    <rect x="90" y="20" width="300" height="170" rx="12" class="d-orange-soft"/>
+    <text x="108" y="50" class="d-title">High risk, lower impact</text>
+    <text x="108" y="78" class="d-txt-sm">Unit + integration tests</text>
+    <text x="108" y="100" class="d-txt-sm">Monitoring and alerting</text>
+    <text x="108" y="150" class="d-txt-xs">Likely to break, cheap to recover</text>
+
+    <rect x="400" y="20" width="300" height="170" rx="12" class="d-rose-soft"/>
+    <text x="418" y="50" class="d-title">High risk, high impact</text>
+    <text x="418" y="78" class="d-txt-sm">Unit + integration + E2E</text>
+    <text x="418" y="100" class="d-txt-sm">Performance testing</text>
+    <text x="418" y="122" class="d-txt-sm">Security testing</text>
+    <text x="418" y="150" class="d-txt-xs">Test thoroughly, gate the release</text>
+
+    <rect x="90" y="200" width="300" height="160" rx="12" class="d-teal-soft"/>
+    <text x="108" y="230" class="d-title">Low risk, lower impact</text>
+    <text x="108" y="258" class="d-txt-sm">Basic unit tests</text>
+    <text x="108" y="280" class="d-txt-sm">Smoke test</text>
+    <text x="108" y="334" class="d-txt-xs">Keep it light</text>
+
+    <rect x="400" y="200" width="300" height="160" rx="12" class="d-indigo-soft"/>
+    <text x="418" y="230" class="d-title">Low risk, high impact</text>
+    <text x="418" y="258" class="d-txt-sm">Integration + E2E on the key flows</text>
+    <text x="418" y="280" class="d-txt-sm">Rollback and recovery testing</text>
+    <text x="418" y="334" class="d-txt-xs">Rarely fails, but costly when it does</text>
+  </svg>
+  <figcaption>Match the type and depth of testing to risk and impact.</figcaption>
+</figure>

@@ -1,0 +1,73 @@
+<div class="calc">
+  <form class="calc-form" id="calc-form" aria-label="QA strategy inputs">
+    <fieldset>
+      <legend>Project maturity <small>weight ×2</small></legend>
+      <div class="opt-group">
+        <label class="opt"><input type="radio" name="maturity" value="1"><span>POC / spike <b>1</b></span></label>
+        <label class="opt"><input type="radio" name="maturity" value="2"><span>MVP <b>2</b></span></label>
+        <label class="opt"><input type="radio" name="maturity" value="3" checked><span>Active development <b>3</b></span></label>
+        <label class="opt"><input type="radio" name="maturity" value="4"><span>Production ready <b>4</b></span></label>
+        <label class="opt"><input type="radio" name="maturity" value="5"><span>Enterprise / critical <b>5</b></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Business risk <small>weight ×3</small></legend>
+      <div class="opt-group">
+        <label class="opt"><input type="radio" name="risk" value="1"><span>Internal tool <b>1</b></span></label>
+        <label class="opt"><input type="radio" name="risk" value="2"><span>Low user impact <b>2</b></span></label>
+        <label class="opt"><input type="radio" name="risk" value="3" checked><span>Business impact <b>3</b></span></label>
+        <label class="opt"><input type="radio" name="risk" value="4"><span>Revenue critical <b>4</b></span></label>
+        <label class="opt"><input type="radio" name="risk" value="5"><span>Mission critical <b>5</b></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Team testing maturity <small>weight ×1</small></legend>
+      <div class="opt-group">
+        <label class="opt"><input type="radio" name="team" value="1"><span>Manual testing only <b>1</b></span></label>
+        <label class="opt"><input type="radio" name="team" value="2"><span>Basic automation <b>2</b></span></label>
+        <label class="opt"><input type="radio" name="team" value="3" checked><span>Intermediate skills <b>3</b></span></label>
+        <label class="opt"><input type="radio" name="team" value="4"><span>Advanced automation <b>4</b></span></label>
+        <label class="opt"><input type="radio" name="team" value="5"><span>Expert, custom solutions <b>5</b></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>User scale <small>weight ×2</small></legend>
+      <div class="opt-group">
+        <label class="opt"><input type="radio" name="scale" value="1"><span>Fewer than 100 users <b>1</b></span></label>
+        <label class="opt"><input type="radio" name="scale" value="2"><span>100 – 1,000 <b>2</b></span></label>
+        <label class="opt"><input type="radio" name="scale" value="3" checked><span>1,000 – 10,000 <b>3</b></span></label>
+        <label class="opt"><input type="radio" name="scale" value="4"><span>10,000 – 100,000 <b>4</b></span></label>
+        <label class="opt"><input type="radio" name="scale" value="5"><span>More than 100,000 <b>5</b></span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="calc-result" aria-live="polite" aria-labelledby="calc-result-title">
+    <h2 id="calc-result-title">Recommended QA investment</h2>
+    <div class="result-score"><strong id="calc-score">–</strong><span>/ 40</span></div>
+    <p class="result-level" id="calc-level">–</p>
+    <div class="meter" id="calc-meter" role="meter" aria-label="Strategy score" aria-valuemin="8" aria-valuemax="40" aria-valuenow="8"><span></span></div>
+    <dl class="result-grid">
+      <div><dt>Investment</dt><dd id="calc-invest">–</dd></div>
+      <div><dt>Automation target</dt><dd id="calc-automation">–</dd></div>
+    </dl>
+    <p class="calc-split-title"><strong>Suggested test mix</strong></p>
+    <div class="split" aria-hidden="true">
+      <span class="s-unit" id="split-unit"></span>
+      <span class="s-int" id="split-int"></span>
+      <span class="s-e2e" id="split-e2e"></span>
+      <span class="s-man" id="split-man"></span>
+    </div>
+    <ul class="split-legend">
+      <li class="l-unit">Unit <span id="legend-unit"></span></li>
+      <li class="l-int">Integration <span id="legend-int"></span></li>
+      <li class="l-e2e">E2E <span id="legend-e2e"></span></li>
+      <li class="l-man">Manual <span id="legend-man"></span></li>
+    </ul>
+    <ul class="result-list" id="calc-practices"></ul>
+    <div class="result-actions">
+      <button type="button" class="btn btn-secondary" id="calc-share">Copy link to this result</button>
+      <span class="muted" id="calc-share-status" role="status"></span>
+    </div>
+  </section>
+</div>

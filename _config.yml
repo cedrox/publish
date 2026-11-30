@@ -1,28 +1,66 @@
 # Site settings
 title: Elevating Software Quality
+tagline: AI and modern tools for better testing
 description: >-
-  Discover how AI and modern tools are transforming software quality assurance,
-  testing, and development practices for better, faster, and more reliable software.
+  A practical guide to software quality in the age of AI: test strategy, the testing
+  landscape, environments and quality gates, agent-driven testing, and a curated
+  catalogue of QA tools.
 baseurl: "/publish"
 url: "https://cedrox.github.io"
+lang: en
+author:
+  name: Cedric Folliot
+github_repo: "https://github.com/cedrox/publish"
+logo: /assets/img/og-default.png
 
 # Build settings
 markdown: kramdown
-theme: minima
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  auto_ids: true
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
+  - jekyll-sitemap
 
-# Navigation
-header_pages:
-  - index.md
-  - about.md
-  - qa-tools.html
+# Data files (navigation.yml, tools.json) live in /data so tools.json is also served statically
+data_dir: data
+
+# Blog posts live under /blog/
+permalink: /blog/:title/
+
+# The guide ("master content") is a collection of ordered pages
+collections:
+  master:
+    output: true
+    permalink: /master/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      author: Cedric Folliot
+  - scope:
+      path: ""
+      type: master
+    values:
+      layout: master
 
 # Exclude from processing
 exclude:
   - Gemfile
   - Gemfile.lock
   - vendor/
+  - node_modules/
+  - package.json
+  - package-lock.json
+  - tsconfig.json
   - README.md
+  - spec-readme.md
   - LICENSE
+  - scripts/
+  - specs/
+  - assets/js/src/

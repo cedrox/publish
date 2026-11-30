@@ -1,40 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ site.lang | default: 'en' }}" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% seo %}
-  <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}">
-  <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ "/feed.xml" | relative_url }}">
+  {% include head.html %}
 </head>
-<body>
-  <header class="site-header">
-    <div class="wrapper">
-      <a class="site-title" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>
-      <nav class="site-nav">
-        <div class="trigger">
-          <a class="page-link" href="{{ "/" | relative_url }}">Home</a>
-          <a class="page-link" href="{{ "/qa-tools/" | relative_url }}">QA Tools</a>
-          <a class="page-link" href="{{ "/about/" | relative_url }}">About</a>
-        </div>
-      </nav>
-    </div>
-  </header>
+<body class="{{ page.body_class }}">
+  {% include header.html %}
 
-  <main class="page-content">
-    <div class="wrapper">
-      {{ content }}
-    </div>
+  <main id="main" tabindex="-1">
+    {{ content }}
   </main>
 
-  <footer class="site-footer">
-    <div class="wrapper">
-      <div class="footer-content">
-        <p>{{ site.description | escape }}</p>
-        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title | escape }}. All rights reserved.</p>
-      </div>
-    </div>
-  </footer>
+  {% include footer.html %}
+
+  <script type="module" src="{{ '/assets/js/dist/site.js' | relative_url }}"></script>
+  {%- if page.scripts -%}
+    {%- for s in page.scripts -%}
+  <script type="module" src="{{ '/assets/js/dist/' | append: s | relative_url }}"></script>
+    {%- endfor -%}
+  {%- endif -%}
 </body>
 </html>

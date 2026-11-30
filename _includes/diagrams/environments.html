@@ -1,0 +1,31 @@
+<figure class="diagram">
+  <svg viewBox="0 0 720 270" role="img" aria-labelledby="dg-env-t dg-env-d">
+    <title id="dg-env-t">Three environment tiers, from fastest feedback to most realistic</title>
+    <desc id="dg-env-d">Three boxes. First, the developer machine runs the whole application locally with Aspire and in-memory fakes. Second, the CI pipeline uses TestContainers for real dependencies. Third, ephemeral cloud environments mirror production. Feedback gets slower and realism higher from left to right.</desc>
+    <defs>
+      <marker id="dg-env-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="d-arrow-head"/></marker>
+    </defs>
+    <rect x="12" y="20" width="220" height="170" rx="14" class="d-teal-soft"/>
+    <rect x="250" y="20" width="220" height="170" rx="14" class="d-indigo-soft"/>
+    <rect x="488" y="20" width="220" height="170" rx="14" class="d-orange-soft"/>
+    <text x="30" y="52" class="d-title">Developer machine</text>
+    <text x="30" y="80" class="d-txt-sm">Whole app with Aspire</text>
+    <text x="30" y="102" class="d-txt-sm">In-memory fakes, local containers</text>
+    <text x="30" y="124" class="d-txt-sm">One ephemeral env per developer</text>
+    <text x="30" y="166" class="d-txt-xs">Seconds to minutes</text>
+    <text x="268" y="52" class="d-title">CI pipeline</text>
+    <text x="268" y="80" class="d-txt-sm">TestContainers, real databases</text>
+    <text x="268" y="102" class="d-txt-sm">Integration + API + E2E</text>
+    <text x="268" y="124" class="d-txt-sm">Clean, disposable, versioned</text>
+    <text x="268" y="166" class="d-txt-xs">Minutes</text>
+    <text x="506" y="52" class="d-title">Cloud, on demand</text>
+    <text x="506" y="80" class="d-txt-sm">Ephemeral environment per change</text>
+    <text x="506" y="102" class="d-txt-sm">Production-like configuration</text>
+    <text x="506" y="124" class="d-txt-sm">Performance and release checks</text>
+    <text x="506" y="166" class="d-txt-xs">Tens of minutes</text>
+    <line x1="12" y1="226" x2="700" y2="226" class="d-arrow" marker-end="url(#dg-env-arrow)"/>
+    <text x="12" y="252" class="d-txt-xs">Faster feedback, cheaper to run</text>
+    <text x="708" y="252" text-anchor="end" class="d-txt-xs">More realistic, slower, costlier</text>
+  </svg>
+  <figcaption>Avoid one permanent environment per test type; enlarge the inner loop instead.</figcaption>
+</figure>

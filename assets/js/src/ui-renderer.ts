@@ -1,197 +1,141 @@
-/**
- * UI rendering module for displaying tools and managing UI state
- */
+import { typeLabel } from './filter-logic.js';
+import { PHASES, SCORE_KEYS, type Tool } from './types.js';
 
-import type { Tool } from './types.js';
+type Attrs = Record<string, string>;
 
-// DOM element references (cached for performance)
-let loadingIndicator: HTMLElement | null = null;
-let errorMessageContainer: HTMLElement | null = null;
-let toolsContainer: HTMLElement | null = null;
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+  attrs?: Attrs,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  if (attrs) for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  return node;
+}
 
-/**
- * Initialize DOM element references
- */
-function initializeElements(): void {
-  if (!loadingIndicator) {
-    console.log('[UI-RENDERER] Initializing DOM element references...');
-    loadingIndicator = document.getElementById('loading-indicator');
-    errorMessageContainer = document.getElementById('error-message');
-    toolsContainer = document.getElementById('tools-container');
-    
-    console.log('[UI-RENDERER] DOM elements found:', {
-      loadingIndicator: !!loadingIndicator,
-      errorMessageContainer: !!errorMessageContainer,
-      toolsContainer: !!toolsContainer
+/** Only http(s) links are rendered, so data can never inject a javascript: URL. */
+function safeUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function hueFor(name: string): number {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 360;
+  return hash;
+}
+
+const METRICS: { key: keyof typeof SCORE_KEYS; label: string; hint: string }[] = [
+  { key: 'importance', label: 'Importance', hint: '1 = specific, 5 = important' },
+  { key: 'output', label: 'Output', hint: '1 = very light output, 5 = rich output' },
+  { key: 'complexity', label: 'Complexity', hint: '1 = easy to implement, 5 = complex' },
+  { key: 'ai', label: 'AI use', hint: '1 = not at all, 5 = built on AI' },
+];
+
+function renderScores(tool: Tool): HTMLElement {
+  const list = el('dl', 'score-bars');
+  for (const metric of METRICS) {
+    const value = tool[SCORE_KEYS[metric.key]];
+    const row = el('div', value == null ? 'score-row score-na' : 'score-row');
+    row.title = metric.hint;
+    row.append(el('dt', undefined, metric.label));
+    const track = el('span', 'score-track', undefined, {
+      role: 'img',
+      'aria-label': value == null ? `${metric.label}: not rated` : `${metric.label}: ${value} out of 5 (${metric.hint})`,
     });
+    const fill = el('span', 'score-fill');
+    fill.style.setProperty('--v', String(value ?? 0));
+    track.append(fill);
+    const cell = el('dd');
+    cell.append(track);
+    row.append(cell);
+    list.append(row);
   }
+  return list;
 }
 
-/**
- * Show the loading indicator
- */
-export function showLoading(): void {
-  console.log('[UI-RENDERER] showLoading() called');
-  initializeElements();
-  if (loadingIndicator) {
-    loadingIndicator.classList.remove('hidden');
-    console.log('[UI-RENDERER] Loading indicator shown');
-  } else {
-    console.error('[UI-RENDERER] ❌ Loading indicator element not found');
+function renderLifecycle(tool: Tool): HTMLElement {
+  const list = el('ul', 'lifecycle', undefined, { 'aria-label': 'Lifecycle phases covered' });
+  for (const phase of PHASES) {
+    const on = tool[phase.field] === true;
+    const item = el('li', on ? 'on' : '', phase.label);
+    if (!on) item.setAttribute('aria-hidden', 'true');
+    else item.title = `Covers ${phase.label.toLowerCase()}`;
+    list.append(item);
   }
+  return list;
 }
 
-/**
- * Hide the loading indicator
- */
-export function hideLoading(): void {
-  console.log('[UI-RENDERER] hideLoading() called');
-  initializeElements();
-  if (loadingIndicator) {
-    loadingIndicator.classList.add('hidden');
-    console.log('[UI-RENDERER] Loading indicator hidden');
-  } else {
-    console.error('[UI-RENDERER] ❌ Loading indicator element not found');
-  }
+function renderFlags(tool: Tool): HTMLElement | null {
+  const flags: string[] = [];
+  if (tool['Is Microsoft']) flags.push('Microsoft');
+  if (tool['Is Local']) flags.push('Runs locally');
+  if (tool.API) flags.push('API');
+  if (tool['Available as quality gate']) flags.push('Quality gate');
+  if (flags.length === 0) return null;
+  const list = el('ul', 'flags');
+  for (const flag of flags) list.append(el('li', undefined, flag));
+  return list;
 }
 
-/**
- * Display an error message to the user
- * @param message - User-friendly error message to display
- */
-export function showError(message: string): void {
-  console.log('[UI-RENDERER] showError() called with message:', message);
-  initializeElements();
-  if (errorMessageContainer) {
-    errorMessageContainer.textContent = message;
-    errorMessageContainer.classList.remove('hidden');
-    console.log('[UI-RENDERER] Error message displayed');
-  } else {
-    console.error('[UI-RENDERER] ❌ Error message container not found');
-  }
-}
+export function renderToolCard(tool: Tool): HTMLElement {
+  const card = el('article', 'tool-card');
 
-/**
- * Hide the error message
- */
-export function hideError(): void {
-  initializeElements();
-  if (errorMessageContainer) {
-    errorMessageContainer.textContent = '';
-    errorMessageContainer.classList.add('hidden');
+  const head = el('div', 'tool-head');
+  const mono = el('span', 'mono', tool.Tools.trim().charAt(0).toUpperCase(), { 'aria-hidden': 'true' });
+  mono.style.setProperty('--h', String(hueFor(tool.Tools)));
+  const titles = el('div');
+  titles.append(el('h3', 'tool-name', tool.Tools));
+  titles.append(el('p', 'tool-meta', [typeLabel(tool.Type), tool.Familly].filter(Boolean).join(' · ')));
+  head.append(mono, titles);
+  if (tool.Maturity) {
+    head.append(el('span', `maturity maturity-${tool.Maturity.toLowerCase()}`, `${tool.Maturity} maturity`));
   }
-}
+  card.append(head);
 
-/**
- * Render tools as cards in the tools container
- * @param tools - Array of tools to display
- */
-export function renderTools(tools: Tool[]): void {
-  console.log(`[UI-RENDERER] renderTools() called with ${tools.length} tools`);
-  initializeElements();
-  
-  if (!toolsContainer) {
-    console.error('[UI-RENDERER] ❌ Tools container not found in DOM');
-    return;
-  }
-  
-  console.log('[UI-RENDERER] Tools container found, clearing content...');
-  // Clear existing content
-  toolsContainer.innerHTML = '';
-  
-  // Check if we have tools to display
-  if (tools.length === 0) {
-    console.log('[UI-RENDERER] No tools to display, showing no-results message');
-    const noResults = document.createElement('div');
-    noResults.className = 'no-results';
-    noResults.innerHTML = `
-      <p>No tools found matching your filters.</p>
-      <p>Try adjusting your filter criteria or click the "Clear All Filters" button to start over.</p>
-    `;
-    toolsContainer.appendChild(noResults);
-    updateResultCount(0);
-    return;
-  }
-  
-  console.log('[UI-RENDERER] Creating document fragment for tool cards...');
-  // Create a document fragment for better performance
-  const fragment = document.createDocumentFragment();
-  
-  // Create a card for each tool
-  tools.forEach((tool, index) => {
-    const card = createToolCard(tool);
-    fragment.appendChild(card);
-    if (index === 0) {
-      console.log('[UI-RENDERER] Sample card created for:', tool.Tools);
-    }
-  });
-  
-  console.log('[UI-RENDERER] Appending all cards to container...');
-  // Append all cards at once
-  toolsContainer.appendChild(fragment);
-  
-  console.log('[UI-RENDERER] Updating result count...');
-  // Update result count
-  updateResultCount(tools.length);
-  
-  console.log(`[UI-RENDERER] ✅ Successfully rendered ${tools.length} tools`);
-}
+  if (tool.Description) card.append(el('p', 'tool-description', tool.Description));
+  card.append(renderScores(tool));
+  card.append(renderLifecycle(tool));
+  const flags = renderFlags(tool);
+  if (flags) card.append(flags);
 
-/**
- * Update the result count display
- * @param count - Number of tools currently displayed
- */
-function updateResultCount(count: number): void {
-  let resultCount = document.getElementById('result-count');
-  
-  if (!resultCount) {
-    // Create result count element if it doesn't exist
-    resultCount = document.createElement('div');
-    resultCount.id = 'result-count';
-    resultCount.className = 'result-count';
-    
-    // Insert before tools container
-    const toolsContainer = document.getElementById('tools-container');
-    if (toolsContainer && toolsContainer.parentNode) {
-      toolsContainer.parentNode.insertBefore(resultCount, toolsContainer);
-    }
+  const foot = el('div', 'tool-foot');
+  const owner = [tool.Owner, tool['Type of deployment needed']].filter(Boolean).join(' · ');
+  foot.append(el('span', undefined, owner));
+  const link = safeUrl(tool['Product Link']);
+  if (link) {
+    const anchor = el('a', undefined, 'Website ↗', {
+      href: link,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      'aria-label': `${tool.Tools} website (opens in a new tab)`,
+    });
+    foot.append(anchor);
   }
-  
-  // Get total count (assuming 58 tools total from spec)
-  const totalTools = 58; // This could be passed as a parameter if dynamic
-  
-  if (count === totalTools) {
-    resultCount.textContent = `Showing all ${totalTools} tools`;
-  } else {
-    resultCount.textContent = `Showing ${count} of ${totalTools} tools`;
-  }
-}
-
-/**
- * Create a tool card element
- * @param tool - Tool data to display
- * @returns HTMLElement - The tool card element
- */
-function createToolCard(tool: Tool): HTMLElement {
-  const card = document.createElement('div');
-  card.className = 'tool-card';
-  
-  // Tool name
-  const title = document.createElement('h3');
-  title.textContent = tool.Tools;
-  card.appendChild(title);
-  
-  // Tool description
-  const description = document.createElement('p');
-  description.className = 'tool-description';
-  description.textContent = tool.Description || 'No description available';
-  card.appendChild(description);
-  
-  // Tool category badge
-  const category = document.createElement('span');
-  category.className = 'tool-category';
-  category.textContent = tool.Familly || 'Uncategorized';
-  card.appendChild(category);
-  
+  card.append(foot);
   return card;
+}
+
+export function renderTools(container: HTMLElement, tools: Tool[]): void {
+  container.replaceChildren();
+  if (tools.length === 0) {
+    container.append(el('p', 'no-results', 'No tools match these filters. Try removing one or clear all filters.'));
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  for (const tool of tools) fragment.append(renderToolCard(tool));
+  container.append(fragment);
+}
+
+export function updateCount(target: HTMLElement | null, shown: number, total: number): void {
+  if (!target) return;
+  target.textContent = shown === total ? `${total} tools` : `${shown} of ${total} tools`;
 }

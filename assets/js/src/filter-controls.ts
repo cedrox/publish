@@ -1,248 +1,103 @@
-/**
- * filter-controls.ts
- * Manages filter UI controls and state
- */
+import { typeLabel, unique } from './filter-logic.js';
+import { PHASES, EMPTY_STATE, type FilterState, type SortKey, type Tool } from './types.js';
 
-import { Tool, FilterState } from './types.js';
-import { extractFilterOptions, filterTools } from './filter-logic.js';
-import { renderTools } from './ui-renderer.js';
+function byId<T extends HTMLElement>(id: string): T | null {
+  return document.getElementById(id) as T | null;
+}
 
-// Global filter state
-export const filterState: FilterState = {
-  selectedCategory: null,
-  selectedType: null,
-  filterIsMicrosoft: null,
-  filterIsLocal: null,
-  filterHasAPI: null,
-  filterQualityGate: null,
-  searchQuery: ''
-};
+function fillSelect(select: HTMLSelectElement | null, values: string[], label: (v: string) => string = (v) => v): void {
+  if (!select) return;
+  // Keep the first "All …" option and rebuild the rest
+  while (select.options.length > 1) select.remove(1);
+  for (const value of values) select.add(new Option(label(value), value));
+}
 
-// Store reference to all tools for filtering
-let allToolsData: Tool[] = [];
+/** Resolves a (possibly differently-cased) URL value to a real option value, or '' when unknown. */
+function canonical(value: string, options: string[]): string {
+  const lower = value.toLowerCase();
+  return options.find((option) => option.toLowerCase() === lower || typeLabel(option).toLowerCase() === lower) ?? '';
+}
 
-/**
- * Initialize filter controls with data
- * @param tools - All tools data for filtering
- */
-export function initializeFilters(tools: Tool[]): void {
-  console.log(`[FILTER-CONTROLS] initializeFilters() called with ${tools.length} tools`);
-  allToolsData = tools;
-  
-  // Extract unique categories and types
-  console.log('[FILTER-CONTROLS] Extracting filter options...');
-  const options = extractFilterOptions(tools);
-  console.log('[FILTER-CONTROLS] Filter options extracted:', {
-    categories: options.categories.length,
-    types: options.types.length
+export function populateOptions(tools: Tool[]): { families: string[]; types: string[]; maturities: string[] } {
+  const families = unique(tools.map((t) => t.Familly));
+  const types = unique(tools.map((t) => t.Type));
+  const order = ['High', 'Medium', 'Low'];
+  const maturities = unique(tools.map((t) => t.Maturity)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+
+  fillSelect(byId('category-filter'), families);
+  fillSelect(byId('type-filter'), types, typeLabel);
+  fillSelect(byId('maturity-filter'), maturities);
+  fillSelect(
+    byId('lifecycle-filter'),
+    PHASES.map((p) => p.id),
+    (id) => PHASES.find((p) => p.id === id)?.label ?? id,
+  );
+  return { families, types, maturities };
+}
+
+/** Drops URL values that do not exist in the data so a stale link never produces an empty page. */
+export function sanitiseState(
+  state: FilterState,
+  options: { families: string[]; types: string[]; maturities: string[] },
+): FilterState {
+  return {
+    ...state,
+    family: canonical(state.family, options.families),
+    type: canonical(state.type, options.types),
+    maturity: canonical(state.maturity, options.maturities),
+    phase: PHASES.some((p) => p.id === state.phase) ? state.phase : '',
+  };
+}
+
+export function applyStateToControls(state: FilterState): void {
+  const set = (id: string, value: string) => {
+    const input = byId<HTMLInputElement | HTMLSelectElement>(id);
+    if (input) input.value = value;
+  };
+  const check = (id: string, value: boolean) => {
+    const input = byId<HTMLInputElement>(id);
+    if (input) input.checked = value;
+  };
+  set('tool-search', state.query);
+  set('category-filter', state.family);
+  set('type-filter', state.type);
+  set('maturity-filter', state.maturity);
+  set('lifecycle-filter', state.phase);
+  set('sort-select', state.sort);
+  check('is-microsoft-filter', state.microsoft);
+  check('is-local-filter', state.local);
+  check('api-filter', state.api);
+  check('quality-gate-filter', state.gate);
+}
+
+export function readControls(): FilterState {
+  const value = (id: string) => byId<HTMLInputElement | HTMLSelectElement>(id)?.value ?? '';
+  const checked = (id: string) => byId<HTMLInputElement>(id)?.checked ?? false;
+  return {
+    query: value('tool-search').trim(),
+    family: value('category-filter'),
+    type: value('type-filter'),
+    maturity: value('maturity-filter'),
+    phase: value('lifecycle-filter'),
+    microsoft: checked('is-microsoft-filter'),
+    local: checked('is-local-filter'),
+    api: checked('api-filter'),
+    gate: checked('quality-gate-filter'),
+    sort: (value('sort-select') || EMPTY_STATE.sort) as SortKey,
+  };
+}
+
+export function bindControls(onChange: (state: FilterState) => void): void {
+  const form = byId<HTMLFormElement>('filters');
+  const emit = () => onChange(readControls());
+
+  form?.addEventListener('submit', (event) => event.preventDefault());
+  form?.addEventListener('change', emit);
+  byId('tool-search')?.addEventListener('input', emit);
+  byId('sort-select')?.addEventListener('change', emit);
+
+  byId('clear-filters')?.addEventListener('click', () => {
+    applyStateToControls({ ...EMPTY_STATE, sort: readControls().sort });
+    emit();
   });
-  
-  // Populate dropdowns
-  console.log('[FILTER-CONTROLS] Populating dropdowns...');
-  populateCategoryDropdown(options.categories);
-  populateTypeDropdown(options.types);
-  
-  // Add event listeners
-  console.log('[FILTER-CONTROLS] Setting up event listeners...');
-  setupCategoryFilter();
-  setupTypeFilter();
-  setupSearchFilter();
-  setupBooleanFilters();
-  setupClearButton();
-  
-  console.log('[FILTER-CONTROLS] ✅ Filter controls initialized');
-}
-
-/**
- * Populate category dropdown with unique categories
- * @param categories - Array of unique category names
- */
-function populateCategoryDropdown(categories: string[]): void {
-  const categorySelect = document.getElementById('category-filter') as HTMLSelectElement;
-  if (!categorySelect) return;
-  
-  // Clear existing options except "All categories"
-  categorySelect.innerHTML = '<option value="">All categories</option>';
-  
-  // Add category options
-  categories.forEach(category => {
-    const option = document.createElement('option');
-    option.value = category;
-    option.textContent = category;
-    categorySelect.appendChild(option);
-  });
-}
-
-/**
- * Populate type dropdown with unique types
- * @param types - Array of unique type names
- */
-function populateTypeDropdown(types: string[]): void {
-  const typeSelect = document.getElementById('type-filter') as HTMLSelectElement;
-  if (!typeSelect) return;
-  
-  // Clear existing options except "All types"
-  typeSelect.innerHTML = '<option value="">All types</option>';
-  
-  // Add type options
-  types.forEach(type => {
-    const option = document.createElement('option');
-    option.value = type;
-    option.textContent = type;
-    typeSelect.appendChild(option);
-  });
-}
-
-/**
- * Setup category filter event listener
- */
-function setupCategoryFilter(): void {
-  const categorySelect = document.getElementById('category-filter') as HTMLSelectElement;
-  if (!categorySelect) return;
-  
-  categorySelect.addEventListener('change', () => {
-    // Update filter state
-    filterState.selectedCategory = categorySelect.value || null;
-    
-    // Apply filters and re-render
-    applyFilters();
-  });
-}
-
-/**
- * Setup type filter event listener
- */
-function setupTypeFilter(): void {
-  const typeSelect = document.getElementById('type-filter') as HTMLSelectElement;
-  if (!typeSelect) return;
-  
-  typeSelect.addEventListener('change', () => {
-    // Update filter state
-    filterState.selectedType = typeSelect.value || null;
-    
-    // Apply filters and re-render
-    applyFilters();
-  });
-}
-
-/**
- * Setup search filter event listener with debounce
- */
-function setupSearchFilter(): void {
-  const searchInput = document.getElementById('tool-search') as HTMLInputElement;
-  if (!searchInput) return;
-  
-  let debounceTimer: number;
-  
-  searchInput.addEventListener('input', () => {
-    // Clear previous timer
-    clearTimeout(debounceTimer);
-    
-    // Set new timer for 250ms debounce
-    debounceTimer = window.setTimeout(() => {
-      // Update filter state
-      filterState.searchQuery = searchInput.value.trim();
-      
-      // Apply filters and re-render
-      applyFilters();
-    }, 250);
-  });
-}
-
-/**
- * Setup boolean filter event listeners
- */
-function setupBooleanFilters(): void {
-  // Is Microsoft filter
-  const isMicrosoftCheckbox = document.getElementById('is-microsoft-filter') as HTMLInputElement;
-  if (isMicrosoftCheckbox) {
-    isMicrosoftCheckbox.addEventListener('change', () => {
-      filterState.filterIsMicrosoft = isMicrosoftCheckbox.checked ? true : null;
-      applyFilters();
-    });
-  }
-  
-  // Is Local filter
-  const isLocalCheckbox = document.getElementById('is-local-filter') as HTMLInputElement;
-  if (isLocalCheckbox) {
-    isLocalCheckbox.addEventListener('change', () => {
-      filterState.filterIsLocal = isLocalCheckbox.checked ? true : null;
-      applyFilters();
-    });
-  }
-  
-  // API filter
-  const apiCheckbox = document.getElementById('api-filter') as HTMLInputElement;
-  if (apiCheckbox) {
-    apiCheckbox.addEventListener('change', () => {
-      filterState.filterHasAPI = apiCheckbox.checked ? true : null;
-      applyFilters();
-    });
-  }
-  
-  // Quality Gate filter
-  const qualityGateCheckbox = document.getElementById('quality-gate-filter') as HTMLInputElement;
-  if (qualityGateCheckbox) {
-    qualityGateCheckbox.addEventListener('change', () => {
-      filterState.filterQualityGate = qualityGateCheckbox.checked ? true : null;
-      applyFilters();
-    });
-  }
-}
-
-/**
- * Setup clear button event listener
- */
-function setupClearButton(): void {
-  const clearButton = document.getElementById('clear-filters') as HTMLButtonElement;
-  if (!clearButton) return;
-  
-  clearButton.addEventListener('click', clearAllFilters);
-}
-
-/**
- * Clear all filters and reset to show all tools
- */
-function clearAllFilters(): void {
-  // Reset filter state
-  filterState.selectedCategory = null;
-  filterState.selectedType = null;
-  filterState.filterIsMicrosoft = null;
-  filterState.filterIsLocal = null;
-  filterState.filterHasAPI = null;
-  filterState.filterQualityGate = null;
-  filterState.searchQuery = '';
-  
-  // Reset UI controls
-  const categorySelect = document.getElementById('category-filter') as HTMLSelectElement;
-  if (categorySelect) categorySelect.value = '';
-  
-  const typeSelect = document.getElementById('type-filter') as HTMLSelectElement;
-  if (typeSelect) typeSelect.value = '';
-  
-  const searchInput = document.getElementById('tool-search') as HTMLInputElement;
-  if (searchInput) searchInput.value = '';
-  
-  const isMicrosoftCheckbox = document.getElementById('is-microsoft-filter') as HTMLInputElement;
-  if (isMicrosoftCheckbox) isMicrosoftCheckbox.checked = false;
-  
-  const isLocalCheckbox = document.getElementById('is-local-filter') as HTMLInputElement;
-  if (isLocalCheckbox) isLocalCheckbox.checked = false;
-  
-  const apiCheckbox = document.getElementById('api-filter') as HTMLInputElement;
-  if (apiCheckbox) apiCheckbox.checked = false;
-  
-  const qualityGateCheckbox = document.getElementById('quality-gate-filter') as HTMLInputElement;
-  if (qualityGateCheckbox) qualityGateCheckbox.checked = false;
-  
-  // Render all tools
-  renderTools(allToolsData);
-}
-
-/**
- * Apply current filters and update display
- */
-function applyFilters(): void {
-  const filteredTools = filterTools(allToolsData, filterState);
-  renderTools(filteredTools);
 }
