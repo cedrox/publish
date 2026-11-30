@@ -1,7 +1,7 @@
 ---
 title: AI in testing
 part: Practice
-order: 9
+order: 10
 summary: Where AI genuinely helps with testing today (writing tests, reviewing changes, exploring the app), where it does not, and how to keep a human in the loop.
 tool_types: [AI Agent and code analysis, Agent, AI Eval]
 ---
@@ -46,6 +46,38 @@ Feature: Order checkout
     Then I see an order confirmation
     And I receive a confirmation email
 ```
+
+Watch the videos for a walkthrough of [Playwright MCP](https://youtu.be/SL0tm-dRthQ) and an introduction to [Gherkin](https://youtu.be/VtktHHg2wQc):
+
+<figure>
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/SL0tm-dRthQ"
+    title="Playwright MCP"
+    width="560"
+    height="315"
+    style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+  <figcaption>Playwright MCP</figcaption>
+</figure>
+
+<figure>
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/VtktHHg2wQc"
+    title="Gherkin"
+    width="560"
+    height="315"
+    style="width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0;"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+  <figcaption>Gherkin</figcaption>
+</figure>
 
 Treat the output as **leads to investigate**, not as a pass or fail verdict. Promote anything valuable into a deterministic automated test, so that you do not depend on an agent re-discovering it each run. The post [Exploratory testing with Playwright MCP and Gherkin]({{ '/blog/exploratory-testing-playwright-mcp-gherkin/' | relative_url }}) walks through a worked example.
 

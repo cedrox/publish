@@ -26,6 +26,8 @@ Modern tooling can run a whole distributed application locally. With **.NET Aspi
 - Each developer gets **their own ephemeral environment** at no cost.
 - **End-to-end tests can run without a deployment**, against the local stack, so they become part of the normal edit-and-test loop.
 
+See this applied to a real code base in [Where to run: eShop and Aspire]({{ '/master/eshop-and-aspire/' | relative_url }}).
+
 ### 2. The CI pipeline
 
 Pipelines need real dependencies without shared state. **Test containers** start a real database or broker for the duration of a test run and throw it away afterwards, so tests are faithful and repeatable. The same tests that run locally run here, with no special setup.

@@ -1,0 +1,185 @@
+<figure class="diagram ap-fig" id="aspire-pipeline" data-mode="before" data-step="3">
+  <div class="ap-controls" hidden>
+    <div class="ap-modes" role="group" aria-label="Pipeline to show">
+      <button type="button" class="chip chip-toggle" data-set-mode="before" aria-pressed="true">Before Aspire</button>
+      <button type="button" class="chip chip-toggle" data-set-mode="aspire" aria-pressed="false">With Aspire</button>
+    </div>
+    <div class="ap-nav">
+      <button type="button" class="btn btn-ghost" data-action="prev" aria-label="Previous step">←</button>
+      <button type="button" class="btn btn-ghost ap-play" data-action="play">▶ Play</button>
+      <button type="button" class="btn btn-ghost" data-action="next" aria-label="Next step">→</button>
+      <span class="ap-counter" aria-hidden="true"></span>
+    </div>
+  </div>
+  <svg viewBox="0 0 810 480" role="img" aria-labelledby="ap-t ap-d">
+    <title id="ap-t">Environments and quality gates, before and with Aspire</title>
+    <desc id="ap-d">Five stages: DEV on feature branches, INT on main, then UAT, pre-production and production on release branches. Each stage lists its quality gate. Before Aspire, end-to-end tests are hard to run locally, need a deployment, and queue on a shared environment. With Aspire, the whole app runs locally and on the CI agent, each developer gets an ephemeral environment, and fewer long-lived environments are needed.</desc>
+    <!-- Callouts (revealed step by step) -->
+    <g class="ap-callout" data-show="before" data-step="1" data-col="0">
+      <rect x="10" y="10" width="150" height="70" rx="10" class="ap-note ap-note-bad"/>
+      <text class="ap-note-txt"><tspan x="22" y="34">Hard to run E2E and</tspan><tspan x="22" y="51">functional tests</tspan><tspan x="22" y="68">on a laptop</tspan></text>
+      <line x1="85" y1="80" x2="85" y2="164" class="ap-link"/>
+      <circle cx="85" cy="122" r="13" class="ap-badge ap-badge-bad"/><text x="85" y="127" text-anchor="middle" class="ap-badge-txt">1</text>
+    </g>
+    <g class="ap-callout" data-show="before" data-step="2" data-col="1">
+      <rect x="170" y="10" width="150" height="70" rx="10" class="ap-note ap-note-bad"/>
+      <text class="ap-note-txt"><tspan x="182" y="34">You must deploy</tspan><tspan x="182" y="51">before any E2E test</tspan><tspan x="182" y="68">can run</tspan></text>
+      <line x1="245" y1="80" x2="245" y2="164" class="ap-link"/>
+      <circle cx="245" cy="122" r="13" class="ap-badge ap-badge-bad"/><text x="245" y="127" text-anchor="middle" class="ap-badge-txt">2</text>
+    </g>
+    <g class="ap-callout" data-show="before" data-step="3" data-col="2">
+      <rect x="330" y="10" width="150" height="70" rx="10" class="ap-note ap-note-bad"/>
+      <text class="ap-note-txt"><tspan x="342" y="34">Long E2E suites on a</tspan><tspan x="342" y="51">shared env become</tspan><tspan x="342" y="68">a bottleneck</tspan></text>
+      <line x1="405" y1="80" x2="405" y2="164" class="ap-link"/>
+      <circle cx="405" cy="122" r="13" class="ap-badge ap-badge-bad"/><text x="405" y="127" text-anchor="middle" class="ap-badge-txt">3</text>
+    </g>
+    <g class="ap-callout" data-show="aspire" data-step="1" data-col="0">
+      <rect x="10" y="10" width="150" height="70" rx="10" class="ap-note ap-note-good"/>
+      <text class="ap-note-txt"><tspan x="22" y="34">The whole app runs</tspan><tspan x="22" y="51">locally, and some</tspan><tspan x="22" y="68">DAST tools too</tspan></text>
+      <line x1="85" y1="80" x2="85" y2="164" class="ap-link"/>
+      <circle cx="85" cy="122" r="13" class="ap-badge ap-badge-good"/><text x="85" y="127" text-anchor="middle" class="ap-badge-txt">1</text>
+    </g>
+    <g class="ap-callout" data-show="aspire" data-step="2" data-col="1">
+      <rect x="170" y="10" width="150" height="70" rx="10" class="ap-note ap-note-good"/>
+      <text class="ap-note-txt"><tspan x="182" y="34">E2E and functional</tspan><tspan x="182" y="51">tests run on the</tspan><tspan x="182" y="68">CI agent</tspan></text>
+      <line x1="245" y1="80" x2="245" y2="164" class="ap-link"/>
+      <circle cx="245" cy="122" r="13" class="ap-badge ap-badge-good"/><text x="245" y="127" text-anchor="middle" class="ap-badge-txt">2</text>
+    </g>
+    <g class="ap-callout" data-show="aspire" data-step="3" data-col="2">
+      <rect x="330" y="10" width="150" height="70" rx="10" class="ap-note ap-note-good"/>
+      <text class="ap-note-txt"><tspan x="342" y="34">One ephemeral env</tspan><tspan x="342" y="51">per developer:</tspan><tspan x="342" y="68">parallel by default</tspan></text>
+      <line x1="405" y1="80" x2="405" y2="164" class="ap-link"/>
+      <circle cx="405" cy="122" r="13" class="ap-badge ap-badge-good"/><text x="405" y="127" text-anchor="middle" class="ap-badge-txt">3</text>
+    </g>
+    <g class="ap-callout" data-show="aspire" data-step="4" data-col="3">
+      <rect x="490" y="10" width="150" height="70" rx="10" class="ap-note ap-note-good"/>
+      <text class="ap-note-txt"><tspan x="502" y="34">Fewer long-lived</tspan><tspan x="502" y="51">environments to</tspan><tspan x="502" y="68">keep in sync</tspan></text>
+      <line x1="565" y1="80" x2="565" y2="164" class="ap-link"/>
+      <circle cx="565" cy="122" r="13" class="ap-badge ap-badge-good"/><text x="565" y="127" text-anchor="middle" class="ap-badge-txt">4</text>
+    </g>
+    <!-- Stages -->
+    <g class="ap-stage" data-col="0">
+      <polygon points="10,166 146,166 162,194 146,222 10,222" class="ap-st-dev"/>
+      <text x="80" y="191" text-anchor="middle" class="d-txt-w ap-st-name">DEV</text>
+      <text x="80" y="210" text-anchor="middle" class="ap-st-branch">feature/xxx</text>
+    </g>
+    <g class="ap-stage" data-col="1">
+      <polygon points="170,166 306,166 322,194 306,222 170,222 186,194" class="ap-st-int"/>
+      <text x="246" y="191" text-anchor="middle" class="d-txt-w ap-st-name">INT</text>
+      <text x="246" y="210" text-anchor="middle" class="ap-st-branch">main</text>
+    </g>
+    <g class="ap-stage ap-stage-uat" data-col="2">
+      <polygon points="330,166 466,166 482,194 466,222 330,222 346,194" class="ap-st-uat"/>
+      <text x="406" y="191" text-anchor="middle" class="d-txt-w ap-st-name">UAT</text>
+      <text x="406" y="210" text-anchor="middle" class="ap-st-branch">release/xxx</text>
+    </g>
+    <g class="ap-stage" data-col="3">
+      <polygon points="490,166 626,166 642,194 626,222 490,222 506,194" class="ap-st-ppd"/>
+      <text x="566" y="191" text-anchor="middle" class="d-txt-w ap-st-name">PPD</text>
+      <text x="566" y="210" text-anchor="middle" class="ap-st-branch">release/xxx</text>
+    </g>
+    <g class="ap-stage" data-col="4">
+      <polygon points="650,166 786,166 802,194 786,222 650,222 666,194" class="ap-st-prd"/>
+      <text x="726" y="191" text-anchor="middle" class="d-txt-w ap-st-name">PRD</text>
+      <text x="726" y="210" text-anchor="middle" class="ap-st-branch">release/xxx</text>
+    </g>
+    <!-- Change track: animated tokens show how a change flows -->
+    <rect x="10" y="230" width="792" height="30" rx="15" class="d-box-soft"/>
+    <g data-show="before">
+      <text x="310" y="249" text-anchor="end" class="ap-track-txt ap-blink">⏳ deploying…</text>
+      <text x="470" y="249" text-anchor="end" class="ap-track-txt ap-blink">queued on shared env</text>
+      <circle cx="28" cy="245" r="6.5" class="ap-token ap-token-before"/>
+      <circle cx="28" cy="245" r="6.5" class="ap-token ap-token-before" style="animation-delay:-4s"/>
+      <circle cx="28" cy="245" r="6.5" class="ap-token ap-token-before" style="animation-delay:-8s"/>
+    </g>
+    <g data-show="aspire">
+      <text x="150" y="249" text-anchor="end" class="ap-track-txt ap-ok">✓ E2E local</text>
+      <text x="310" y="249" text-anchor="end" class="ap-track-txt ap-ok">✓ E2E on agent</text>
+      <circle cx="28" cy="238" r="4.5" class="ap-token ap-token-aspire"/>
+      <circle cx="28" cy="245" r="4.5" class="ap-token ap-token-aspire" style="animation-delay:-1s"/>
+      <circle cx="28" cy="252" r="4.5" class="ap-token ap-token-aspire" style="animation-delay:-2s"/>
+      <circle cx="28" cy="238" r="4.5" class="ap-token ap-token-aspire" style="animation-delay:-3s"/>
+      <circle cx="28" cy="245" r="4.5" class="ap-token ap-token-aspire" style="animation-delay:-4s"/>
+      <circle cx="28" cy="252" r="4.5" class="ap-token ap-token-aspire" style="animation-delay:-5s"/>
+    </g>
+    <!-- Quality gates -->
+    <g class="ap-gate" data-col="0">
+      <rect x="10" y="270" width="150" height="200" rx="10" class="d-box-soft ap-gate-box"/>
+      <text x="22" y="292" class="ap-gate-title">Pull request</text>
+      <g class="ap-gate-txt">
+        <text x="22" y="316">Code review</text>
+        <text x="22" y="335">Unit tests</text>
+        <text x="22" y="354">Integration tests</text>
+        <text x="22" y="373">SAST</text>
+        <text x="22" y="392">Container scan</text>
+      </g>
+      <g class="ap-gate-txt ap-gate-new" data-show="aspire">
+        <text x="22" y="416">+ E2E, whole app</text>
+        <text x="22" y="435">+ local DAST</text>
+      </g>
+    </g>
+    <g class="ap-gate" data-col="1">
+      <rect x="170" y="270" width="150" height="200" rx="10" class="d-box-soft ap-gate-box"/>
+      <text x="182" y="292" class="ap-gate-title">Merge to main</text>
+      <g class="ap-gate-txt" data-show="before">
+        <text x="182" y="316" class="ap-gate-warn">Deploy, then…</text>
+        <text x="182" y="335">End-to-end tests</text>
+        <text x="182" y="354">Container scan</text>
+      </g>
+      <g class="ap-gate-txt" data-show="aspire">
+        <text x="182" y="316" class="ap-gate-new">E2E on the CI agent</text>
+        <text x="182" y="335" class="ap-gate-new">No deployment</text>
+        <text x="182" y="354">Container scan</text>
+      </g>
+    </g>
+    <g class="ap-gate ap-stage-uat" data-col="2">
+      <rect x="330" y="270" width="150" height="200" rx="10" class="d-box-soft ap-gate-box"/>
+      <text x="342" y="292" class="ap-gate-title">Release candidate</text>
+      <g class="ap-gate-txt">
+        <text x="342" y="316">End-to-end tests</text>
+        <text x="342" y="335">SAST</text>
+        <text x="342" y="354">DAST</text>
+        <text x="342" y="373">Container scan</text>
+        <text x="342" y="392">Performance tests</text>
+        <text x="342" y="411">Azure Security Score</text>
+        <text x="342" y="430">Azure Policy checks</text>
+      </g>
+      <text x="405" y="456" text-anchor="middle" class="ap-gate-new ap-uat-note">→ on demand, per change</text>
+    </g>
+    <g class="ap-gate" data-col="3">
+      <rect x="490" y="270" width="150" height="200" rx="10" class="d-box-soft ap-gate-box"/>
+      <text x="502" y="292" class="ap-gate-title">Pre-production</text>
+      <g class="ap-gate-txt">
+        <text x="502" y="316">End-to-end tests</text>
+        <text x="502" y="335">External pen tests</text>
+        <text x="502" y="352" class="ap-gate-sub">monthly, new features</text>
+        <text x="502" y="373">Full pen test</text>
+        <text x="502" y="390" class="ap-gate-sub">every quarter</text>
+        <text x="502" y="411">Smoke tests</text>
+      </g>
+    </g>
+    <g class="ap-gate" data-col="4">
+      <rect x="650" y="270" width="150" height="200" rx="10" class="d-box-soft ap-gate-box"/>
+      <text x="662" y="292" class="ap-gate-title">Production</text>
+      <g class="ap-gate-txt">
+        <text x="662" y="316">Smoke tests</text>
+      </g>
+    </g>
+  </svg>
+  <div class="ap-story" aria-live="polite">
+    <ol class="ap-steps" data-list="before" start="0">
+      <li data-step="0"><strong>Without Aspire: a classic promotion pipeline.</strong> A feature branch goes through a pull request, merges to <code>main</code>, then a release branch is promoted through UAT, pre-production and production. Each stage has its own gate.</li>
+      <li data-step="1"><strong>1. End-to-end tests are hard to run locally.</strong> A distributed app needs every service, database, cache and broker running. On a laptop that's fiddly, so developers push and hope, and functional bugs surface later.</li>
+      <li data-step="2"><strong>2. You have to deploy before you can test.</strong> End-to-end tests need a running system, so the pipeline must deploy to a shared environment first. Every run pays the deployment cost, and a broken deployment blocks everyone.</li>
+      <li data-step="3"><strong>3. The shared environment becomes a bottleneck.</strong> Long end-to-end and functional suites queue on one environment. Changes wait for each other, test data collides, and the whole team waits for the slowest run.</li>
+    </ol>
+    <ol class="ap-steps" data-list="aspire" start="0">
+      <li data-step="0"><strong>With Aspire: the application model travels with the code.</strong> The AppHost describes every service, database and broker in C#. The same description starts the whole system on a laptop, on a CI agent or in the cloud.</li>
+      <li data-step="1"><strong>1. Run the entire app locally.</strong> One command starts the full stack, with a dashboard for logs, traces and metrics. Developers run end-to-end tests, and some DAST tools, before they push: the inner loop gets bigger.</li>
+      <li data-step="2"><strong>2. End-to-end and functional tests run on the agent.</strong> The CI job starts the AppHost on the build agent and tests against it. There's no deployment and no shared environment, so the pull-request gate itself can include end-to-end tests.</li>
+      <li data-step="3"><strong>3. One ephemeral environment per developer.</strong> Every developer and every pipeline run gets an isolated copy of the system. Nobody waits for a free environment, so testing runs in parallel by default.</li>
+      <li data-step="4"><strong>4. Fewer environments to maintain.</strong> With functional and end-to-end tests already green on the pull request, you no longer need a permanent environment per test type. Keep a few production-like stages for what really needs them: pen tests, performance and smoke tests.</li>
+    </ol>
+  </div>
+  <figcaption>Aspire moves end-to-end testing left: from a shared, deployed environment into the inner loop and the pull request.</figcaption>
+</figure>

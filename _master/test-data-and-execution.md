@@ -1,7 +1,7 @@
 ---
 title: Test data and execution
 part: Practice
-order: 8
+order: 9
 summary: Run tests before you push, keep them deterministic and versioned, and build test data you can trust, minimise and safely throw away.
 tool_types: [Mock, Data, Test Rutime]
 ---

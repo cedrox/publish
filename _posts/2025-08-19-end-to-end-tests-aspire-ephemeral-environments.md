@@ -4,7 +4,7 @@ title: "End-to-end tests in the inner loop with Aspire ephemeral environments"
 description: "Describe your whole distributed application in code, start it for a test run, and tear it down afterwards. Realistic end-to-end tests without a shared test environment."
 date: 2025-08-19 09:00:00 +0000
 tags: [aspire, dotnet, e2e, environments]
-guide: [environments-and-quality-gates, test-data-and-execution, testing-landscape]
+guide: [environments-and-quality-gates, eshop-and-aspire, test-data-and-execution, testing-landscape]
 ---
 
 Shared test environments are a classic bottleneck. They drift from production, someone else's test run corrupts your data, and "it works on staging" tells you little about what you just changed. The alternative is an **ephemeral environment**: a complete, isolated copy of the system that exists for the duration of a test run and then disappears.

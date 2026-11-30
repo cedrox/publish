@@ -1,0 +1,47 @@
+<figure class="diagram es-fig">
+  <svg viewBox="0 0 760 270" role="img" aria-labelledby="es-t es-d">
+    <title id="es-t">The three test layers of eShop</title>
+    <desc id="es-d">Fast feedback in milliseconds: API and client app unit tests with MSTest. Integration in seconds: functional tests with xUnit that start real databases in containers through Aspire. End to end in minutes: Playwright tests in TypeScript driving a real browser against the app started by the Aspire AppHost.</desc>
+    <defs>
+      <marker id="es-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="d-arrow-head"/></marker>
+    </defs>
+    <rect x="10" y="10" width="220" height="250" rx="12" class="d-teal-soft"/>
+    <text x="120" y="36" text-anchor="middle" class="d-title">Fast feedback · ms</text>
+    <rect x="270" y="10" width="220" height="250" rx="12" class="d-indigo-soft"/>
+    <text x="380" y="36" text-anchor="middle" class="d-title">Integration · seconds</text>
+    <rect x="530" y="10" width="220" height="250" rx="12" class="d-orange-soft"/>
+    <text x="640" y="36" text-anchor="middle" class="d-title">End-to-end · minutes</text>
+    <g class="es-card" style="animation-delay:0s">
+      <rect x="28" y="56" width="184" height="84" rx="10" class="d-box"/>
+      <text x="120" y="82" text-anchor="middle" class="d-txt">API unit tests</text>
+      <text x="120" y="102" text-anchor="middle" class="d-txt-sm">Basket, Ordering…</text>
+      <text x="120" y="122" text-anchor="middle" class="d-txt-sm">MSTest · NSubstitute</text>
+    </g>
+    <g class="es-card" style="animation-delay:.4s">
+      <rect x="28" y="158" width="184" height="84" rx="10" class="d-box"/>
+      <text x="120" y="184" text-anchor="middle" class="d-txt">Client app unit tests</text>
+      <text x="120" y="204" text-anchor="middle" class="d-txt-sm">.NET MAUI view models</text>
+      <text x="120" y="224" text-anchor="middle" class="d-txt-sm">MSTest</text>
+    </g>
+    <g class="es-card" style="animation-delay:.8s">
+      <rect x="288" y="80" width="184" height="138" rx="10" class="d-box"/>
+      <text x="380" y="106" text-anchor="middle" class="d-txt">Functional tests</text>
+      <text x="380" y="128" text-anchor="middle" class="d-txt-sm">xUnit + Aspire host</text>
+      <text x="380" y="150" text-anchor="middle" class="d-txt-sm">Real databases started</text>
+      <text x="380" y="168" text-anchor="middle" class="d-txt-sm">in containers by Aspire</text>
+      <text x="380" y="196" text-anchor="middle" class="d-txt-xs">Basket · Catalog · Ordering…</text>
+    </g>
+    <g class="es-card" style="animation-delay:1.2s">
+      <rect x="548" y="80" width="184" height="138" rx="10" class="d-box"/>
+      <text x="640" y="106" text-anchor="middle" class="d-txt">Playwright tests</text>
+      <text x="640" y="128" text-anchor="middle" class="d-txt-sm">TypeScript · real browser</text>
+      <text x="640" y="150" text-anchor="middle" class="d-txt-sm">AppHost started by</text>
+      <text x="640" y="168" text-anchor="middle" class="d-txt-sm">Playwright's webServer</text>
+      <text x="640" y="196" text-anchor="middle" class="d-txt-xs">Browse · Cart · Checkout</text>
+    </g>
+    <path d="M212 98 C 250 98, 250 130, 286 136" class="d-arrow es-flow" marker-end="url(#es-arrow)"/>
+    <path d="M212 200 C 250 200, 250 168, 286 162" class="d-arrow es-flow" marker-end="url(#es-arrow)"/>
+    <path d="M472 149 L 546 149" class="d-arrow es-flow" marker-end="url(#es-arrow)"/>
+  </svg>
+  <figcaption>eShop's test layers: each layer is slower but closer to what users see, and all of them run without a deployment.</figcaption>
+</figure>

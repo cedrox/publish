@@ -1,7 +1,7 @@
 ---
 title: Glossary and Gherkin
 part: Reference
-order: 10
+order: 11
 summary: The vocabulary of software testing in one page, plus a short primer on Gherkin, the Given/When/Then language for readable scenarios.
 tool_types: [E2E]
 ---

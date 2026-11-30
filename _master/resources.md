@@ -1,7 +1,7 @@
 ---
 title: Resources
 part: Reference
-order: 11
+order: 12
 summary: A curated list of public documentation, tools and reading to go deeper on every topic in this guide.
 tool_types: [Test Rutime, Framework]
 ---
