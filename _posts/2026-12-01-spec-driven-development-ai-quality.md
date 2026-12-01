@@ -1,122 +1,343 @@
 ---
 layout: post
-title: "Spec-driven development: keeping AI-generated code aligned with quality"
-description: "A practical guide to writing just enough durable specification to keep AI-assisted changes aligned with product intent, architecture and testable behaviour."
+title: "Spec-Driven Development: Keeping Quality in the Loop When AI Writes the Code"
+description: "AI makes code faster to produce, not easier to get right. How Spec-Driven Development keeps intent, architecture and tests aligned, how Spec Kit, OpenSpec and BMAD compare, and where specifications should live."
 date: 2026-12-01 07:00:00 +0000
-tags: [ai, software-development, testing, quality]
+tags: [ai, vibe-coding, testing, quality]
 guide: [ai-in-testing, test-strategy, environments-and-quality-gates, glossary-and-gherkin]
 ---
 
-An AI coding assistant can turn “add search” into a convincing demo in minutes. But should it search the current page or every record? What happens when there are no matches? Is the endpoint allowed to expose records the current user cannot see?
+AI coding assistants have dramatically increased the speed at which software can be produced. But generating code faster does not automatically mean building better software (see [Vibe coding needs more tests, not fewer]({{ '/blog/vibe-coding-needs-more-tests/' | relative_url }})).
 
-The code can compile, pass a happy-path test and still answer those questions incorrectly. As [AI makes code faster to produce]({{ '/blog/vibe-coding-needs-more-tests/' | relative_url }}), the harder work is preserving the product’s intent: deciding what “right” means and collecting enough evidence to show that a change meets it.
+The central risk is no longer only *“Can we implement this?”* It is increasingly *“Can we ensure that what is implemented still matches the product intent, architectural constraints, and expected behaviour?”*
 
-**Spec-driven development (SDD)** makes that intent explicit before implementation. A specification is more than a prompt or a document written once and forgotten: it is a durable, reviewable description of expected behaviour and constraints that can guide planning, implementation and verification.
+This is where Spec-Driven Development, or SDD, becomes important.
 
-## What belongs in a useful specification?
+## What Is Spec-Driven Development?
 
-Start with what a person needs to accomplish, then describe outcomes that someone can observe. A useful specification may record:
+Spec-Driven Development is an approach in which the specification is not merely documentation written before or after development. It becomes a first-class engineering artifact that guides planning, implementation, review, testing, and future changes.
 
-- The problem, intended users and expected outcome.
-- Functional requirements and acceptance criteria.
-- Important examples, edge cases and failure behaviour.
-- Security, performance, accessibility or other non-functional constraints.
-- Explicit exclusions and architectural decisions that affect the change.
+A typical SDD workflow looks like this:
 
-It does not need every implementation detail. The goal is to settle decisions that otherwise would be guessed by a developer, an AI agent or a reviewer.
+1. Define the problem and expected outcomes.
+2. Describe functional and non-functional requirements.
+3. Make architectural decisions and constraints explicit.
+4. Break the specification into implementable tasks.
+5. Generate or write the code.
+6. Verify the implementation against the specification.
+7. Update the specification when the intended behaviour changes.
 
-For example, “search should be fast” is hard to accept or reject. A more useful, explicitly illustrative requirement might be: “With 100,000 indexed records and 50 concurrent requests, the search API returns the first page within 300 ms at the 95th percentile.” That requirement can inform a measurable performance test and a release decision. A real team should choose thresholds that fit its users and system, not copy numbers from an example.
+GitHub’s [Spec Kit](https://github.github.io/spec-kit/), for example, formalises this as a process moving through Specify, Plan, Tasks, Implement, and Converge. Each phase produces Markdown artifacts that provide structured context to the coding agent.
 
-The same principle applies to functional behaviour. Compare “export the visible tickets” with a scenario that says which tickets appear when an **Open** filter is active, whether export covers the current page or all matching results, and what an empty result looks like. A small, concrete example can prevent a larger misunderstanding.
+The important shift is simple:
+
+> The specification is no longer a temporary input for development. It becomes the durable source of intent for both humans and AI agents.
 
 ## Why SDD Matters for Software Quality
 
-### It helps prevent correct code from solving the wrong problem
+### 1. AI can generate correct code for the wrong requirement
 
-When requirements live only in a prompt, conversation or scattered comments, an agent has to infer what the product should do. A reviewed specification makes assumptions, acceptance criteria and out-of-scope behaviour visible before they turn into code.
+An AI agent can produce code that compiles, passes a few tests, and still solves the wrong problem.
 
-### It preserves context and architectural intent
+Without an explicit specification, the agent must infer requirements from prompts, existing code, comments, tickets, and conversation history. Those sources are often incomplete or contradictory.
 
-Version-controlled decisions give future developers and agents a durable reference beyond the current chat or ticket. Shared principles about interfaces, dependencies, security and testing also help prevent individually reasonable changes from slowly pulling the system away from its architecture.
+A specification reduces this ambiguity by recording:
 
-### It makes quality easier to test and review
+- expected behaviour;
+- acceptance criteria;
+- business rules;
+- performance and security constraints;
+- error conditions;
+- out-of-scope behaviour;
+- architectural decisions.
 
-Observable requirements can become acceptance tests, performance checks or release criteria. Reviewers can compare the implementation and its evidence against the agreed behaviour—not just ask whether the code looks reasonable. The goal is not to make every decision mechanical, but to make important decisions explicit and verifiable.
+This does not guarantee quality, but it makes quality reviewable and testable.
 
-## From intent to evidence
+### 2. Specifications reduce context loss
 
-An effective SDD workflow connects each important requirement to evidence:
+AI-assisted development often suffers from context collapse. An agent may understand the current prompt while ignoring an architectural decision made several weeks earlier.
 
-**Requirement → acceptance criterion → test or other check → implementation → verification result**
+Chat history is temporary. Code comments are fragmented. A README usually explains the project, but rarely defines every behavioural contract.
 
-In practice:
+Version-controlled specifications provide durable context. They allow every developer and coding agent to start from the same declared intent rather than reconstructing it from scattered information.
 
-1. **Agree on the problem.** Identify the user, the outcome and any ambiguity that could change the solution.
-2. **Describe observable behaviour.** Write acceptance criteria and examples that distinguish a correct result from a plausible mistake.
-3. **Record constraints and scope.** Include relevant boundaries, failure cases and non-functional requirements. Say what is deliberately out of scope.
-4. **Plan only as much as the change needs.** Make necessary dependencies, interfaces, data changes and rollout considerations visible.
-5. **Implement and verify.** Use tests, analysis, review or operational checks to evaluate the agreed criteria. Record what passed and what remains uncertain.
-6. **Update the durable truth when behaviour changes.** If feedback changes the decision, update the specification and affected tests instead of letting the old contract and new code drift apart.
+### 3. SDD improves testability
 
-A specification does **not** make code correct by itself. A test can faithfully encode the wrong requirement, and a document can go stale. People still need to review product decisions, tests and the implementation together. This is the same reason [AI-generated tests need human judgement]({{ '/master/ai-in-testing/' | relative_url }}).
+A good specification does not only say what feature should exist. It explains how success can be observed.
 
-## Keep the process proportional to risk
+For example, this requirement is difficult to verify:
 
-SDD is not a mandate to write a long design document for every change. Scale the durable detail to the chance and cost of getting a decision wrong:
+> The search should be fast.
 
-| Change | A proportionate starting point |
-|---|---|
-| Local refactor or low-risk defect | A concise issue with a reproducible example and acceptance criteria |
-| Contained feature | A short specification, concrete scenarios and the tests that verify them |
-| Cross-cutting change | Requirements, interfaces, architecture, failure modes, migration and a validation plan |
-| High-impact or regulated system | Traceability from requirements and controls to tests, approvals and release evidence |
+A quality-oriented specification would instead say:
 
-For low-risk work that can be described and verified in a few lines, the issue may be enough. If the decision will still matter after the issue is closed, put the durable contract somewhere versioned and discoverable. Choose [test depth and quality gates]({{ '/master/test-strategy/' | relative_url }}) according to the same risk, rather than adding process indiscriminately.
+> For a dataset containing up to 100,000 indexed records, the search API must return the first page within 300 ms at the 95th percentile under 50 concurrent requests.
 
-## Choosing a workflow
+The second version can become:
 
-Several tools help teams structure specification-led changes, but they make different trade-offs. Treat these as starting points, not proof of quality:
+- an automated performance test;
+- a CI [quality gate]({{ '/master/environments-and-quality-gates/' | relative_url }});
+- a production service-level objective;
+- a criterion for accepting or rejecting an implementation.
 
-| Approach | How it helps | A useful fit |
-|---|---|---|
-| [GitHub Spec Kit](https://github.github.io/spec-kit/) | Provides an adaptable, agent-supported process from specifying and planning through implementation and convergence, with project-level principles and Markdown artifacts. | Teams that want a repeatable, structured workflow and are willing to tailor its steps to their project. |
-| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Puts a proposed change and its specification deltas side by side, so existing requirements can be updated without documenting an entire established system first. | Brownfield projects where teams want to review the intended behaviour change before implementation. |
-| [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) | Coordinates product and engineering work through agents and workflows, scaling the planning effort to the change. | Teams that want guided discovery and delivery, not only a place to store feature requirements. |
-| [Amazon Kiro specifications](https://kiro.dev/docs/specs/) | Integrates structured requirements, design and task planning into Kiro's development environment. | Developers who prefer a tool-integrated specification workflow. |
-| Markdown, tests and issues | Uses ordinary repository files for durable decisions, executable checks for behaviour and issues for delivery coordination. | Small teams that want minimal tooling and can maintain clear acceptance criteria and reviews. |
+The strongest specifications therefore connect requirements to evidence:
 
-These approaches are not interchangeable. Spec Kit offers a configurable process; OpenSpec focuses on proposed changes and spec deltas; BMad coordinates a broader delivery workflow; Kiro provides an integrated product experience. A lightweight team can use the same underlying discipline without adopting any of them.
+**Requirement → Acceptance criterion → Test → Implementation → Verification result**
 
-**No framework can supply product judgement.** A detailed process may still create false confidence if requirements are vague, tests merely echo the implementation, or nobody reviews the result. Conversely, an issue with one clear scenario may be exactly the right specification for a small change.
+Acceptance criteria written as [Gherkin scenarios]({{ '/master/glossary-and-gherkin/' | relative_url }}) are a convenient way to make that chain readable by humans and agents alike.
 
-## Where to keep specifications
+### 4. SDD makes reviews more objective
 
-Use the repository for decisions that should remain understandable after a conversation ends or an issue closes. For example:
+Traditional code reviews often focus on implementation details:
+
+- Is the code readable?
+- Is the abstraction appropriate?
+- Are errors handled properly?
+
+Those questions matter, but they do not prove that the correct feature was implemented.
+
+With SDD, the reviewer can also ask:
+
+- Does the implementation satisfy every acceptance criterion?
+- Were any constraints silently ignored?
+- Do the tests demonstrate the specified behaviour?
+- Has the implementation introduced behaviour outside the approved scope?
+- Does the specification need to change, or is the code incorrect?
+
+This turns review from a largely subjective inspection into a comparison between intent, implementation, and evidence. It is also how to keep [AI-assisted review]({{ '/master/ai-in-testing/' | relative_url }}) honest: the agent raises questions, the specification answers them.
+
+### 5. Specifications preserve architectural coherence
+
+AI agents are good at local optimisation. They may produce a reasonable implementation for one issue while gradually weakening the overall architecture.
+
+A durable set of project principles can prevent this drift. It may define:
+
+- permitted dependencies;
+- module boundaries;
+- API conventions;
+- data ownership;
+- security requirements;
+- observability standards;
+- testing expectations;
+- prohibited implementation patterns.
+
+Spec Kit describes this kind of persistent governance through a project constitution, while OpenSpec focuses more heavily on reviewing explicit change proposals before modifying an existing system.
+
+## SDD Is Not “Big Design Up Front”
+
+Spec-Driven Development can become counterproductive when every minor change requires a lengthy document.
+
+A specification should be proportional to the risk and complexity of the change, the same way a [risk-based test strategy]({{ '/master/test-strategy/' | relative_url }}) spends more effort where failure costs more.
+
+A practical model is:
+
+- **Small bug or local refactoring:** an issue with precise acceptance criteria may be sufficient.
+- **Contained feature:** a short specification, design notes, tasks, and tests.
+- **Cross-cutting feature:** a complete specification with architecture, data model, interfaces, failure modes, migration, and validation strategy.
+- **High-risk system:** formal traceability between requirements, controls, tests, and release evidence.
+
+The objective is not maximum documentation. It is the minimum durable specification required to control the risk of misunderstanding.
+
+## Open-Source SDD Frameworks
+
+Several projects have emerged to structure this workflow. They solve related problems, but their philosophies are different.
+
+### GitHub Spec Kit
+
+[GitHub Spec Kit](https://github.com/github/spec-kit) follows a structured, process-oriented model. Its core workflow carries a feature from specification through planning, task decomposition, implementation, and convergence.
+
+Its strong point is governance. It encourages teams to make project-wide principles and feature-level requirements explicit before implementation begins. It also integrates with many coding agents rather than requiring a single AI environment.
+
+**Philosophy:** establish the rules, specify the feature, plan the implementation, then produce and verify the code.
+
+**Best suited to:** greenfield projects, significant features, architecture-sensitive systems, and teams that want repeatable quality gates.
+
+### OpenSpec
+
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is built around change proposals and specification deltas. A developer describes a change, the assistant produces a compact proposal and task list, and the change is reviewed before implementation.
+
+It is particularly attractive for brownfield projects because a team does not need to document the entire existing application before starting. Specifications can grow incrementally as changes are introduced. OpenSpec also provides validation mechanisms for spec structure and scenarios.
+
+**Philosophy:** agree on each change before modifying the code, then incorporate the approved delta into the system’s durable specifications.
+
+**Best suited to:** existing codebases, incremental delivery, small teams, and pull-request-oriented workflows.
+
+### BMAD Method
+
+[BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) takes a broader product-development approach. It uses specialised agent roles and workflows to cover product discovery, requirements, architecture, stories, implementation, and review.
+
+Rather than concentrating only on the technical specification, BMAD attempts to preserve context across the full product lifecycle. Its process can adapt its depth to the size of the change, with smaller requests moving more directly to implementation and complex initiatives receiving greater analysis.
+
+**Philosophy:** simulate a coordinated product and engineering team whose agents preserve decisions and context throughout delivery.
+
+**Best suited to:** new products, solo developers needing structured product roles, and initiatives requiring a product brief, PRD, architecture, and delivery plan.
+
+## Quality-Oriented Comparison
+
+The ratings below are practical assessments rather than formal benchmarks.
+
+| Framework | Core philosophy | Quality strengths | Main quality risk | Best quality use case |
+|---|---|---|---|---|
+| GitHub Spec Kit | Constitution and structured feature lifecycle | Strong governance, explicit planning, consistency checks, structured artifacts and convergence | Can become process-heavy for small changes | Complex features where architecture and non-functional constraints matter |
+| OpenSpec | Reviewable change proposals and spec deltas | Excellent traceability per change, incremental adoption, validation, good fit for brownfield systems | Global architectural consistency requires deliberate project-level rules | Existing projects with frequent, reviewable changes |
+| BMAD Method | Adaptive product lifecycle orchestrated through specialised agents | Strong discovery, product alignment, role-based review and context preservation | More artifacts and agent roles can create overhead or false confidence | Products that need structured discovery before development |
+| Plain Markdown + GitHub Issues | Team-defined lightweight process | Simple, transparent, flexible, minimal tooling dependency | Quality depends entirely on template discipline and human review | Small teams with mature engineering practices |
+
+Spec Kit, OpenSpec, and BMAD are open-source options, while tools such as Amazon’s [Kiro](https://kiro.dev/docs/specs/) also implement specification workflows but use a different, product-integrated model and are not fully open source.
+
+### My practical interpretation
+
+If the main concern is **architectural quality**, start with Spec Kit.
+
+If the main concern is **controlling changes to an existing application**, OpenSpec offers the most natural model.
+
+If the main concern is **transforming a product idea into a structured implementation**, BMAD provides the broadest lifecycle.
+
+If the project is small and the team already writes excellent acceptance criteria, a lightweight combination of Markdown and GitHub Issues may be sufficient.
+
+The framework itself does not create quality. Quality comes from:
+
+- the precision of the requirements;
+- the relevance of the constraints;
+- the quality of acceptance criteria;
+- the connection between specifications and tests;
+- the discipline to update specifications when decisions change.
+
+## Where Should Specifications Live?
+
+The short answer is: durable specifications should live as version-controlled files, while work tracking should live in issues and project boards.
+
+They are complementary, not competing formats.
+
+### Markdown files for durable knowledge
+
+Store specifications as Markdown inside the repository when they describe behaviour or decisions that must remain valid beyond the current sprint.
+
+For example:
 
 ```text
-AGENTS.md                         # project-wide guidance for people and agents
-docs/
-  architecture/
-    overview.md
-    decisions/                    # durable architecture decisions (ADRs)
-  quality/
-    testing-strategy.md
-specs/
-  payments/
-    requirements.md
-    scenarios.md
+/
+├── README.md
+├── AGENTS.md
+├── docs/
+│   ├── architecture/
+│   │   ├── overview.md
+│   │   └── decisions/
+│   │       └── ADR-001-event-driven-orchestration.md
+│   └── quality/
+│       ├── testing-strategy.md
+│       └── non-functional-requirements.md
+├── specs/
+│   ├── identity-and-access/
+│   │   ├── specification.md
+│   │   ├── acceptance-criteria.md
+│   │   └── data-model.md
+│   └── agent-orchestration/
+│       ├── specification.md
+│       └── evaluation-plan.md
+└── src/
 ```
 
-For an OpenSpec-style workflow, a proposed change can also live in its own temporary change folder until it is reviewed and incorporated into the system's enduring specification. Keep durable capability contracts, architecture decisions and temporary proposals distinguishable; archive or update proposals once implementation is complete.
+Markdown specifications provide several advantages:
 
-Use issues and project boards for the work around those files: ownership, priority, status, discussion, milestones and links to pull requests. They answer “who is doing what, and when?” A versioned specification answers “what behaviour and constraints should continue to hold?”
+- they are versioned with the code;
+- changes can be reviewed through pull requests;
+- coding agents can read them directly;
+- branches preserve the relationship between code and specification;
+- repository search can discover them;
+- links can connect requirements to tests, ADRs, and implementation files.
 
-Keeping these artifacts beside the code makes them easier to review with implementation changes and easier for coding tools to discover. It also lets a pull request show how the requirement, tests and code changed together. A [quality gate]({{ '/master/environments-and-quality-gates/' | relative_url }}) can then check the evidence that matters for that project; it cannot decide whether the product promise itself is the right one.
+Keep specifications close to the codebase they govern. A spec stored only in an external project-management tool can become detached from the implementation and may not be available to the coding agent.
 
-## A practical way to start
+An `evaluation-plan.md` deserves a place next to the specification when the feature itself is AI-powered: see [How to test an AI feature when more than one answer is right]({{ '/blog/evaluating-ai-powered-software/' | relative_url }}).
 
-Before the next AI-assisted feature, ask one question: **what is one example on which two reasonable implementations could disagree?** Write down the expected outcome, agree on it with the people who own the decision, and turn it into a check where practical. For readable examples of behaviour, see the guide to [Gherkin and acceptance scenarios]({{ '/master/glossary-and-gherkin/' | relative_url }}).
+### Issues for delivery and coordination
 
-Then let the agent help with the implementation, while keeping the agreed example and its evidence in view. If the change reveals that the original decision was wrong, revise the specification and the relevant checks openly. That is more useful than defending an outdated document—or quietly shipping a new behaviour nobody agreed to.
+A GitHub Issue should represent a unit of work, not necessarily the complete source of truth for system behaviour.
 
-For another practical example of how to revise a spec as a team learns, see [testing an AI feature when more than one answer can be right]({{ '/blog/evaluating-ai-powered-software/' | relative_url }}). The aim is not more paperwork. It is fewer decisions lost between a conversation, a code change and the software people actually use.
+An issue is well suited to:
+
+- ownership;
+- priority;
+- status;
+- milestones;
+- discussion;
+- task checklists;
+- links to pull requests;
+- delivery dates;
+- operational bugs.
+
+A useful issue might contain:
+
+```markdown
+## Goal
+Allow administrators to revoke an active session.
+
+## Specification
+specs/identity-and-access/specification.md#session-revocation
+
+## Acceptance criteria
+- [ ] A revoked session is rejected on the next request.
+- [ ] Revocation is recorded in the audit log.
+
+## Tasks
+- [ ] API endpoint
+- [ ] Tests
+- [ ] Documentation
+```
+
+The issue tracks the execution. The Markdown file preserves the contract.
+
+### When an issue alone is enough
+
+Keeping the entire specification in an issue is reasonable when the change is:
+
+- local and low-risk;
+- unlikely to become a reusable domain contract;
+- expected to be completed in a single pull request;
+- fully described by a few acceptance criteria;
+- not introducing an architectural decision.
+
+Examples include:
+
+- correcting an incorrect validation message;
+- adding one missing log field;
+- updating a dependency;
+- fixing a reproducible UI defect;
+- renaming an internal configuration option.
+
+If the issue introduces behaviour that future developers or agents must understand, its final truth should be moved into a durable specification, test, API contract, or architectural decision record.
+
+## A Recommended Hybrid Workflow
+
+For most AI-assisted projects, I recommend the following model:
+
+1. **Project principles** live in `AGENTS.md`, a constitution file, or `docs/architecture/`.
+2. **Durable capabilities and behavioural contracts** live under `specs/`.
+3. **Architectural decisions** live as ADRs under `docs/architecture/decisions/`.
+4. **OpenSpec-style change proposals** live in dedicated change folders while they are being reviewed.
+5. **GitHub Issues** track implementation, responsibility, and progress.
+6. **GitHub Projects** provide portfolio and sprint visibility.
+7. **Pull requests** link the specification, issue, implementation, tests, and verification evidence.
+8. **CI checks** verify tests, schema contracts, linting, security controls, and, where possible, traceability to acceptance criteria (see [Modern CI/CD quality gates]({{ '/blog/modern-ci-cd-quality-gates/' | relative_url }})).
+
+A simple rule helps decide where information belongs:
+
+> If the information should remain true after the issue is closed, it probably belongs in the repository.
+
+## Conclusion
+
+Spec-Driven Development is becoming more important because AI has reduced the cost of producing code, but not the cost of producing the wrong system.
+
+A specification gives humans and agents a shared reference for intent. It makes assumptions visible, reviews more objective, tests more meaningful, and architectural decisions harder to lose.
+
+Spec Kit, OpenSpec, and BMAD offer different levels of structure:
+
+- choose **Spec Kit** for governance and a complete feature lifecycle;
+- choose **OpenSpec** for incremental, reviewable changes;
+- choose **BMAD** for product-to-code orchestration;
+- choose **plain Markdown and GitHub Issues** when the team can maintain the same discipline without a dedicated framework.
+
+The most effective setup is rarely “specifications or issues.” It is:
+
+> Markdown specifications for durable truth, issues for work, pull requests for review, and automated tests for evidence.
