@@ -29,6 +29,20 @@ For example, “search should be fast” is hard to accept or reject. A more use
 
 The same principle applies to functional behaviour. Compare “export the visible tickets” with a scenario that says which tickets appear when an **Open** filter is active, whether export covers the current page or all matching results, and what an empty result looks like. A small, concrete example can prevent a larger misunderstanding.
 
+## Why SDD Matters for Software Quality
+
+### It helps prevent correct code from solving the wrong problem
+
+When requirements live only in a prompt, conversation or scattered comments, an agent has to infer what the product should do. A reviewed specification makes assumptions, acceptance criteria and out-of-scope behaviour visible before they turn into code.
+
+### It preserves context and architectural intent
+
+Version-controlled decisions give future developers and agents a durable reference beyond the current chat or ticket. Shared principles about interfaces, dependencies, security and testing also help prevent individually reasonable changes from slowly pulling the system away from its architecture.
+
+### It makes quality easier to test and review
+
+Observable requirements can become acceptance tests, performance checks or release criteria. Reviewers can compare the implementation and its evidence against the agreed behaviour—not just ask whether the code looks reasonable. The goal is not to make every decision mechanical, but to make important decisions explicit and verifiable.
+
 ## From intent to evidence
 
 An effective SDD workflow connects each important requirement to evidence:
