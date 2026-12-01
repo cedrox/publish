@@ -11,6 +11,13 @@ on:
   push:
     branches: ["main"]
 
+  # Redeploy after data/tools.json is regenerated: the bot's [skip ci] commit
+  # (pushed with GITHUB_TOKEN) never triggers a push-based run.
+  workflow_run:
+    workflows: ["Excel to JSON Conversion"]
+    types: [completed]
+    branches: ["main"]
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -29,6 +36,7 @@ concurrency:
 jobs:
   # Build job
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
