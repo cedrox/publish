@@ -2,7 +2,7 @@
 layout: post
 title: "Spec-Driven Development: Keeping Quality in the Loop When AI Writes the Code"
 description: "AI makes code faster to produce, not easier to get right. How Spec-Driven Development keeps intent, architecture and tests aligned, how Spec Kit, OpenSpec and BMAD compare, and where specifications should live."
-date: 2026-12-01 07:00:00 +0000
+date: 2026-11-02 07:00:00 +0000
 tags: [ai, vibe-coding, testing, quality]
 guide: [ai-in-testing, test-strategy, environments-and-quality-gates, glossary-and-gherkin]
 ---
